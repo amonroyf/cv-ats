@@ -1,0 +1,118 @@
+<div class="page">
+  <header class="site-header">
+    <a routerLink="/" class="brand" aria-label="ATS CV Studio, inicio">
+      <span class="brand-mark">CV</span>
+      <span>ATS CV Studio</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#ats">Qué revisa</a>
+      <a href="#privacidad">Privacidad</a>
+      <button type="button" class="btn btn-small" (click)="start()">Crear mi CV</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Gratis · Sin registro · Tus datos no salen de tu navegador</p>
+      <h1>Tu hoja de vida,<br />lista para los filtros ATS.</h1>
+      <p class="lede">
+        Completa un formulario guiado y obtén un CV de una sola columna, con estructura
+        clara y puntaje ATS en vivo. Descárgalo en PDF, HTML o JSON cuando esté listo.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" (click)="start()">Crear mi CV</button>
+        <button type="button" class="btn btn-ghost" (click)="openSample()">
+          Ver un CV de ejemplo
+        </button>
+      </div>
+      <p class="hero-note">
+        Nada de cuentas ni correos: el borrador se guarda solo en este navegador.
+      </p>
+    </section>
+
+    <section id="como-funciona" class="band" aria-labelledby="pasos-title">
+      <h2 id="pasos-title">Tres pasos, sin fricción</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-number">01</span>
+          <h3>Completa tus datos</h3>
+          <p>
+            Formulario por secciones con ayudas y ejemplos de redacción. Puedes ocultar
+            lo que no aplique y reordenar el documento.
+          </p>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <h3>Revisa el puntaje ATS</h3>
+          <p>
+            Checklist de formato, contenido, calidad y optimización. Cada punto explica
+            qué corregir y por qué importa.
+          </p>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <h3>Descarga y postula</h3>
+          <p>
+            Genera un PDF A4 con texto seleccionable, o guarda el HTML y el JSON para
+            seguir editando después.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="ats" class="band split" aria-labelledby="ats-title">
+      <div>
+        <h2 id="ats-title">¿Qué es un ATS y por qué importa?</h2>
+        <p>
+          Un <strong>ATS</strong> (Applicant Tracking System) es el software que muchas
+          empresas usan para recibir y filtrar hojas de vida. Antes de que un reclutador
+          te lea, el sistema intenta extraer tu nombre, cargos, fechas, estudios y
+          habilidades.
+        </p>
+        <p>
+          Si el archivo usa tablas, columnas, fotos o títulos poco claros, la información
+          puede perderse. Esta herramienta evita ese riesgo por diseño y te muestra qué
+          mejorar antes de descargar.
+        </p>
+      </div>
+      <ul class="checklist">
+        <li><strong>Formato</strong><span>Una columna, sin foto ni gráficos, PDF de texto.</span></li>
+        <li><strong>Contenido</strong><span>Contacto, fechas, verbos de acción y logros con números.</span></li>
+        <li><strong>Calidad</strong><span>Extensión, bullets legibles, sin datos sensibles.</span></li>
+        <li><strong>Optimización</strong><span>Títulos estándar y palabras clave del cargo.</span></li>
+      </ul>
+    </section>
+
+    <section class="band quote" aria-label="Enfoque de la herramienta">
+      <p>
+        “Un buen CV no es el más bonito: es el que un sistema puede leer y una persona
+        puede entender en treinta segundos.”
+      </p>
+    </section>
+
+    <section id="privacidad" class="band privacy" aria-labelledby="privacidad-title">
+      <h2 id="privacidad-title">Privacidad por diseño</h2>
+      <div class="privacy-grid">
+        <p>
+          No hay servidor, cuentas ni analítica. Todo el procesamiento ocurre en tu
+          navegador y los borradores se guardan en el almacenamiento local del equipo.
+        </p>
+        <p>
+          Si borras los datos del navegador, los borradores desaparecen. Usa la
+          exportación JSON para respaldarlos o moverlos a otro equipo.
+        </p>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Empieza con tu próxima oportunidad.</h2>
+      <button type="button" class="btn btn-primary" (click)="start()">Crear mi CV</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>ATS CV Studio</span>
+    <span>Hecho con HTML, CSS y Angular. Sin cookies ni rastreo.</span>
+  </footer>
+</div>

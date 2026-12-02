@@ -1,0 +1,889 @@
+<div class="app-shell">
+  <header class="app-bar">
+    <a routerLink="/" class="brand" aria-label="Volver al inicio">
+      <span class="brand-mark">CV</span>
+      <span class="brand-name">ATS CV Studio</span>
+    </a>
+
+    <div class="doc-block">
+      <input
+        class="doc-name"
+        type="text"
+        aria-label="Nombre del borrador"
+        [ngModel]="cv().docName"
+        (ngModelChange)="renameDocument($event)"
+      />
+      <span class="save-state" [class.is-error]="store.saveState() === 'error'">
+        <span class="dot" aria-hidden="true"></span>{{ saveLabel() }}
+      </span>
+    </div>
+
+    <div class="bar-actions">
+      <button type="button" class="btn btn-outline" (click)="draftsOpen.set(true)">
+        Mis CVs ({{ drafts().length }})
+      </button>
+
+      <label class="select-field">
+        <span class="sr-only">Idioma del CV</span>
+        <select
+          [ngModel]="cv().language"
+          (ngModelChange)="setLanguage($event)"
+          aria-label="Idioma del CV"
+        >
+          <option value="es">CV en español</option>
+          <option value="en">CV in English</option>
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span class="sr-only">Tamaño de letra</span>
+        <select
+          [ngModel]="cv().fontSize"
+          (ngModelChange)="setFontSize(+$event)"
+          aria-label="Tamaño de letra del CV"
+        >
+          <option [ngValue]="9.5">9.5 pt</option>
+          <option [ngValue]="10">10 pt</option>
+          <option [ngValue]="10.5">10.5 pt</option>
+          <option [ngValue]="11">11 pt</option>
+          <option [ngValue]="11.5">11.5 pt</option>
+          <option [ngValue]="12">12 pt</option>
+        </select>
+      </label>
+
+      <details class="download" #download>
+        <summary class="btn btn-primary">Descargar</summary>
+        <div class="download-panel">
+          <button type="button" (click)="downloadPdf(); download.open = false">
+            <strong>PDF (A4)</strong>
+            <span>Abre el diálogo de impresión: elige “Guardar como PDF”.</span>
+          </button>
+          <button type="button" (click)="downloadHtml(); download.open = false">
+            <strong>HTML autocontenido</strong>
+            <span>Un archivo listo para abrir o publicar.</span>
+          </button>
+          <button type="button" (click)="downloadJson(); download.open = false">
+            <strong>JSON</strong>
+            <span>Respaldo editable para reimportar en este u otro equipo.</span>
+          </button>
+          <p class="download-hint">
+            En el diálogo de impresión activa “Gráficos de fondo” si quieres conservar
+            los bordes, y desactiva encabezados y pies de página.
+          </p>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="form-pane" aria-label="Editor de la hoja de vida">
+      <div class="pane-intro">
+        <h1>Edita tu hoja de vida</h1>
+        <p>
+          Completa cada sección. La vista previa y el puntaje ATS se actualizan al
+          instante. Todo se guarda en este navegador.
+        </p>
+      </div>
+
+      <details class="panel" open>
+        <summary>
+          <span>Datos personales</span>
+          <span class="panel-count">Contacto</span>
+        </summary>
+        <div class="panel-body">
+          <div class="grid two">
+            <label class="field">
+              <span>Nombre completo</span>
+              <input
+                type="text"
+                autocomplete="name"
+                placeholder="Ej. María Fernanda Ríos"
+                [ngModel]="cv().header.fullName"
+                (ngModelChange)="updateHeader('fullName', $event)"
+              />
+            </label>
+            <label class="field">
+              <span>Titular profesional</span>
+              <input
+                type="text"
+                placeholder="Ej. Desarrolladora Full Stack Senior"
+                [ngModel]="cv().header.role"
+                (ngModelChange)="updateHeader('role', $event)"
+              />
+            </label>
+          </div>
+          <div class="grid two">
+            <label class="field">
+              <span>Ciudad, país</span>
+              <input
+                type="text"
+                placeholder="Ej. Bogotá, Colombia"
+                [ngModel]="cv().header.location"
+                (ngModelChange)="updateHeader('location', $event)"
+              />
+            </label>
+            <label class="field">
+              <span>Teléfono</span>
+              <input
+                type="tel"
+                autocomplete="tel"
+                placeholder="Ej. +57 300 123 4567"
+                [ngModel]="cv().header.phone"
+                (ngModelChange)="updateHeader('phone', $event)"
+              />
+            </label>
+          </div>
+          <div class="grid two">
+            <label class="field">
+              <span>Email</span>
+              <input
+                type="email"
+                autocomplete="email"
+                placeholder="nombre@correo.com"
+                [ngModel]="cv().header.email"
+                (ngModelChange)="updateHeader('email', $event)"
+              />
+            </label>
+            <label class="field">
+              <span>LinkedIn</span>
+              <input
+                type="text"
+                placeholder="linkedin.com/in/tu-perfil"
+                [ngModel]="cv().header.linkedin"
+                (ngModelChange)="updateHeader('linkedin', $event)"
+              />
+            </label>
+          </div>
+          <div class="grid two">
+            <label class="field">
+              <span>GitHub o portafolio</span>
+              <input
+                type="text"
+                placeholder="github.com/tu-usuario"
+                [ngModel]="cv().header.github"
+                (ngModelChange)="updateHeader('github', $event)"
+              />
+            </label>
+            <label class="field">
+              <span>Sitio web (opcional)</span>
+              <input
+                type="text"
+                placeholder="tusitio.com"
+                [ngModel]="cv().header.website"
+                (ngModelChange)="updateHeader('website', $event)"
+              />
+            </label>
+          </div>
+        </div>
+      </details>
+
+      @for (key of cv().sectionOrder; track key) {
+        <details class="panel" [open]="key === 'summary' || key === 'experience'">
+          <summary>
+            <span>{{ sectionLabel(key) }}</span>
+            <span class="panel-count" [class.is-hidden]="isHidden(key)">
+              {{ isHidden(key) ? 'Oculta' : sectionCount(key) }}
+            </span>
+          </summary>
+
+          <div class="panel-body">
+            <div class="section-tools">
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [checked]="!isHidden(key)"
+                  (change)="toggleSection(key)"
+                />
+                Mostrar en el CV
+              </label>
+              <div class="order-buttons">
+                <button
+                  type="button"
+                  (click)="moveSection(key, -1)"
+                  [disabled]="isFirst(key)"
+                  aria-label="Subir sección"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  (click)="moveSection(key, 1)"
+                  [disabled]="isLast(key)"
+                  aria-label="Bajar sección"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+
+            @switch (key) {
+              @case ('summary') {
+                <label class="field">
+                  <span>Perfil profesional</span>
+                  <textarea
+                    rows="6"
+                    placeholder="Resume tu experiencia, especialidad y mayor logro en 3–5 líneas."
+                    [ngModel]="cv().summary"
+                    (ngModelChange)="setSummary($event)"
+                  ></textarea>
+                  <small class="counter" [class.is-low]="summaryLength() < 300">
+                    {{ summaryLength() }} caracteres · recomendado entre 300 y 900
+                  </small>
+                </label>
+              }
+
+              @case ('experience') {
+                @for (job of cv().experience; track job.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Puesto {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Cargo</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Desarrolladora Full Stack"
+                          [ngModel]="job.role"
+                          (ngModelChange)="patchExperience(i, { role: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Empresa</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Banco Andino"
+                          [ngModel]="job.company"
+                          (ngModelChange)="patchExperience(i, { company: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="grid three">
+                      <label class="field">
+                        <span>Ubicación</span>
+                        <input
+                          type="text"
+                          placeholder="Ciudad o Remoto"
+                          [ngModel]="job.location"
+                          (ngModelChange)="patchExperience(i, { location: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Inicio</span>
+                        <input
+                          type="month"
+                          [ngModel]="job.startDate"
+                          (ngModelChange)="patchExperience(i, { startDate: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Fin</span>
+                        <input
+                          type="month"
+                          [disabled]="job.current"
+                          [ngModel]="job.endDate"
+                          (ngModelChange)="patchExperience(i, { endDate: $event })"
+                        />
+                      </label>
+                    </div>
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        [ngModel]="job.current"
+                        (ngModelChange)="patchExperience(i, { current: $event })"
+                      />
+                      Trabajo actual
+                    </label>
+                    <label class="field">
+                      <span>Logros (uno por línea)</span>
+                      <textarea
+                        rows="5"
+                        placeholder="Lideré…&#10;Implementé…&#10;Reduje…"
+                        [ngModel]="bulletsText(job.bullets)"
+                        (ngModelChange)="setBullets(i, $event)"
+                      ></textarea>
+                      <small class="hint">
+                        Empieza con un verbo en pasado e incluye un número: “Reduje 42% el tiempo de proceso”.
+                      </small>
+                    </label>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeExperience(i)">
+                        Eliminar puesto
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Aún no has añadido experiencia laboral.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addExperience()">
+                  + Añadir experiencia
+                </button>
+              }
+
+              @case ('skills') {
+                @for (group of cv().skills; track group.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Grupo {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Categoría</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Backend"
+                          [ngModel]="group.category"
+                          (ngModelChange)="patchSkillGroup(i, { category: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Tecnologías (separadas por coma)</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Java, Spring Boot, Go"
+                          [ngModel]="skillItemsText(group.items)"
+                          (ngModelChange)="setSkillItems(i, $event)"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeSkillGroup(i)">
+                        Eliminar grupo
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Agrupa tus tecnologías por categoría (Backend, Frontend, Cloud).</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addSkillGroup()">
+                  + Añadir grupo de habilidades
+                </button>
+              }
+
+              @case ('education') {
+                @for (item of cv().education; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Estudio {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Título</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Ingeniería de Sistemas"
+                          [ngModel]="item.degree"
+                          (ngModelChange)="patchEducation(i, { degree: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Institución</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Universidad Nacional"
+                          [ngModel]="item.institution"
+                          (ngModelChange)="patchEducation(i, { institution: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="grid three">
+                      <label class="field">
+                        <span>Ubicación</span>
+                        <input
+                          type="text"
+                          placeholder="Ciudad, país"
+                          [ngModel]="item.location"
+                          (ngModelChange)="patchEducation(i, { location: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Inicio</span>
+                        <input
+                          type="month"
+                          [ngModel]="item.startDate"
+                          (ngModelChange)="patchEducation(i, { startDate: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Fin</span>
+                        <input
+                          type="month"
+                          [ngModel]="item.endDate"
+                          (ngModelChange)="patchEducation(i, { endDate: $event })"
+                        />
+                      </label>
+                    </div>
+                    <label class="field">
+                      <span>Detalle (opcional)</span>
+                      <input
+                        type="text"
+                        placeholder="Ej. Énfasis en ingeniería de software"
+                        [ngModel]="item.details"
+                        (ngModelChange)="patchEducation(i, { details: $event })"
+                      />
+                    </label>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeEducation(i)">
+                        Eliminar estudio
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Añade tu formación académica o técnica más relevante.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addEducation()">
+                  + Añadir educación
+                </button>
+              }
+
+              @case ('projects') {
+                @for (item of cv().projects; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Proyecto {{ i + 1 }}</legend>
+                    <label class="field">
+                      <span>Nombre</span>
+                      <input
+                        type="text"
+                        placeholder="Ej. Portal de originación de créditos"
+                        [ngModel]="item.name"
+                        (ngModelChange)="patchProject(i, { name: $event })"
+                      />
+                    </label>
+                    <label class="field">
+                      <span>Descripción</span>
+                      <textarea
+                        rows="2"
+                        placeholder="Qué construiste y qué resultado logró."
+                        [ngModel]="item.description"
+                        (ngModelChange)="patchProject(i, { description: $event })"
+                      ></textarea>
+                    </label>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Tecnologías</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Go, GCP Workflows, PostgreSQL"
+                          [ngModel]="item.stack"
+                          (ngModelChange)="patchProject(i, { stack: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Enlace</span>
+                        <input
+                          type="text"
+                          placeholder="github.com/…"
+                          [ngModel]="item.link"
+                          (ngModelChange)="patchProject(i, { link: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeProject(i)">
+                        Eliminar proyecto
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Los proyectos con enlace demuestran tu trabajo real.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addProject()">
+                  + Añadir proyecto
+                </button>
+              }
+
+              @case ('certifications') {
+                @for (item of cv().certifications; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Certificación {{ i + 1 }}</legend>
+                    <label class="field">
+                      <span>Nombre</span>
+                      <input
+                        type="text"
+                        placeholder="Ej. Professional Cloud Developer"
+                        [ngModel]="item.name"
+                        (ngModelChange)="patchCertification(i, { name: $event })"
+                      />
+                    </label>
+                    <div class="grid three">
+                      <label class="field">
+                        <span>Entidad</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Google Cloud"
+                          [ngModel]="item.issuer"
+                          (ngModelChange)="patchCertification(i, { issuer: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Año</span>
+                        <input
+                          type="text"
+                          placeholder="2024"
+                          [ngModel]="item.year"
+                          (ngModelChange)="patchCertification(i, { year: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Enlace</span>
+                        <input
+                          type="text"
+                          placeholder="credential.net/…"
+                          [ngModel]="item.link"
+                          (ngModelChange)="patchCertification(i, { link: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button
+                        type="button"
+                        class="link-danger"
+                        (click)="removeCertification(i)"
+                      >
+                        Eliminar certificación
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Certificaciones y cursos recientes, con año y entidad.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addCertification()">
+                  + Añadir certificación
+                </button>
+              }
+
+              @case ('achievements') {
+                @for (item of cv().achievements; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Logro {{ i + 1 }}</legend>
+                    <label class="field">
+                      <span>Título</span>
+                      <input
+                        type="text"
+                        placeholder="Ej. Ponente en DevFest Bogotá 2024"
+                        [ngModel]="item.title"
+                        (ngModelChange)="patchAchievement(i, { title: $event })"
+                      />
+                    </label>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Año</span>
+                        <input
+                          type="text"
+                          placeholder="2024"
+                          [ngModel]="item.year"
+                          (ngModelChange)="patchAchievement(i, { year: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Detalle</span>
+                        <input
+                          type="text"
+                          placeholder="Contexto o resultado"
+                          [ngModel]="item.detail"
+                          (ngModelChange)="patchAchievement(i, { detail: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeAchievement(i)">
+                        Eliminar logro
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Ponencias, publicaciones, premios o reconocimientos.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addAchievement()">
+                  + Añadir logro
+                </button>
+              }
+
+              @case ('volunteering') {
+                @for (item of cv().volunteering; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Voluntariado {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Rol</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Mentora de mujeres en tecnología"
+                          [ngModel]="item.role"
+                          (ngModelChange)="patchVolunteer(i, { role: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Organización</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Colombia Tech"
+                          [ngModel]="item.organization"
+                          (ngModelChange)="patchVolunteer(i, { organization: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Inicio</span>
+                        <input
+                          type="month"
+                          [ngModel]="item.startDate"
+                          (ngModelChange)="patchVolunteer(i, { startDate: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Fin</span>
+                        <input
+                          type="month"
+                          [ngModel]="item.endDate"
+                          (ngModelChange)="patchVolunteer(i, { endDate: $event })"
+                        />
+                      </label>
+                    </div>
+                    <label class="field">
+                      <span>Logros (uno por línea)</span>
+                      <textarea
+                        rows="3"
+                        [ngModel]="bulletsText(item.bullets)"
+                        (ngModelChange)="setVolunteerBullets(i, $event)"
+                      ></textarea>
+                    </label>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeVolunteer(i)">
+                        Eliminar voluntariado
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Actividades de voluntariado, mentoría o liderazgo.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addVolunteer()">
+                  + Añadir voluntariado
+                </button>
+              }
+
+              @case ('languages') {
+                @for (item of cv().languages; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Idioma {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Idioma</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. Inglés"
+                          [ngModel]="item.name"
+                          (ngModelChange)="patchLanguage(i, { name: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Nivel</span>
+                        <input
+                          type="text"
+                          placeholder="Ej. B2 — conversación técnica"
+                          [ngModel]="item.level"
+                          (ngModelChange)="patchLanguage(i, { level: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeLanguage(i)">
+                        Eliminar idioma
+                      </button>
+                    </div>
+                  </fieldset>
+                } @empty {
+                  <p class="empty">Incluye tus idiomas y el nivel real de dominio.</p>
+                }
+                <button type="button" class="btn btn-outline" (click)="addLanguage()">
+                  + Añadir idioma
+                </button>
+              }
+
+              @case ('references') {
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    [ngModel]="cv().referencesOnRequest"
+                    (ngModelChange)="setReferencesOnRequest($event)"
+                  />
+                  Mostrar “Referencias disponibles a solicitud”
+                </label>
+                @for (item of cv().references; track item.id; let i = $index) {
+                  <fieldset class="entry">
+                    <legend>Referencia {{ i + 1 }}</legend>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Nombre</span>
+                        <input
+                          type="text"
+                          [ngModel]="item.name"
+                          (ngModelChange)="patchReference(i, { name: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Cargo</span>
+                        <input
+                          type="text"
+                          [ngModel]="item.role"
+                          (ngModelChange)="patchReference(i, { role: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="grid two">
+                      <label class="field">
+                        <span>Empresa</span>
+                        <input
+                          type="text"
+                          [ngModel]="item.company"
+                          (ngModelChange)="patchReference(i, { company: $event })"
+                        />
+                      </label>
+                      <label class="field">
+                        <span>Contacto</span>
+                        <input
+                          type="text"
+                          placeholder="Email o teléfono"
+                          [ngModel]="item.contact"
+                          (ngModelChange)="patchReference(i, { contact: $event })"
+                        />
+                      </label>
+                    </div>
+                    <div class="entry-actions">
+                      <button type="button" class="link-danger" (click)="removeReference(i)">
+                        Eliminar referencia
+                      </button>
+                    </div>
+                  </fieldset>
+                }
+                <button type="button" class="btn btn-outline" (click)="addReference()">
+                  + Añadir referencia
+                </button>
+              }
+            }
+          </div>
+        </details>
+      }
+    </section>
+
+    <aside class="preview-pane" aria-label="Vista previa y análisis">
+      <div class="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'preview'"
+          [class.active]="tab() === 'preview'"
+          (click)="tab.set('preview')"
+        >
+          Vista previa
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'ats'"
+          [class.active]="tab() === 'ats'"
+          (click)="tab.set('ats')"
+        >
+          Análisis ATS
+          <span
+            class="score-badge"
+            [class.is-good]="report().level === 'good'"
+            [class.is-mid]="report().level === 'mid'"
+            [class.is-low]="report().level === 'low'"
+          >
+            {{ report().score }}
+          </span>
+        </button>
+      </div>
+
+      @if (tab() === 'preview') {
+        <div class="preview-tools">
+          <span>A4 · una columna</span>
+          <label class="zoom">
+            <span>Zoom</span>
+            <select [ngModel]="zoom()" (ngModelChange)="zoom.set(+$event)" aria-label="Zoom de la vista previa">
+              <option [ngValue]="0.5">50%</option>
+              <option [ngValue]="0.65">65%</option>
+              <option [ngValue]="0.75">75%</option>
+              <option [ngValue]="0.85">85%</option>
+              <option [ngValue]="1">100%</option>
+            </select>
+          </label>
+        </div>
+        <app-cv-preview [cv]="cv()" [zoom]="zoom()" />
+      } @else {
+        <div class="ats-wrap">
+          <app-ats-panel [report]="report()" />
+        </div>
+      }
+    </aside>
+  </main>
+</div>
+
+@if (draftsOpen()) {
+  <div class="overlay" (click)="draftsOpen.set(false)">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drafts-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-head">
+        <div>
+          <h2 id="drafts-title">Mis CVs</h2>
+          <p>Borradores guardados solo en este navegador.</p>
+        </div>
+        <button type="button" class="close" (click)="draftsOpen.set(false)" aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" (click)="newDraft(false)">
+          Nuevo CV
+        </button>
+        <button type="button" class="btn btn-outline" (click)="newDraft(true)">
+          Cargar ejemplo
+        </button>
+        <label class="btn btn-outline file-btn">
+          Importar JSON
+          <input
+            type="file"
+            accept=".json,application/json"
+            hidden
+            (change)="importFile($event)"
+          />
+        </label>
+      </div>
+
+      <ul class="draft-list">
+        @for (draft of drafts(); track draft.id) {
+          <li [class.is-active]="draft.id === cv().id">
+            <div class="draft-main">
+              <strong>{{ draft.docName }}</strong>
+              <span>{{ formatDraftDate(draft.updatedAt) }}</span>
+            </div>
+            <div class="draft-actions">
+              @if (draft.id === cv().id) {
+                <span class="current-tag">Abierto</span>
+              } @else {
+                <button type="button" class="link" (click)="openDraft(draft.id)">Abrir</button>
+              }
+              <button type="button" class="link" (click)="renameDraftPrompt(draft.id)">
+                Renombrar
+              </button>
+              <button type="button" class="link" (click)="duplicateDraft(draft.id)">
+                Duplicar
+              </button>
+              <button type="button" class="link link-danger" (click)="deleteDraft(draft.id)">
+                Eliminar
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li class="draft-empty">Todavía no hay borradores guardados.</li>
+        }
+      </ul>
+
+      <p class="modal-note">
+        ¿Cambias de equipo? Exporta el JSON desde “Descargar” e impórtalo aquí.
+      </p>
+    </div>
+  </div>
+}

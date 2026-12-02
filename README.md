@@ -1,0 +1,150 @@
+# ATS CV Studio
+
+Aplicación web para crear una hoja de vida en formato compatible con sistemas **ATS** (Applicant Tracking System). Formulario guiado, vista previa A4 en vivo, puntaje ATS con recomendaciones y exportación a PDF, HTML y JSON.
+
+Funciona **sin backend ni registro**: los borradores se guardan en el `localStorage` del navegador y nada se envía a un servidor.
+
+## Estado
+
+- Proyecto local en `/home/plurall/source/cv-ats`.
+- Pensado para probarse primero en local y publicarse después como sitio estático.
+- Sin cuentas, cookies, analítica ni llamadas a servicios externos.
+
+## Funcionalidad
+
+- **Editor por secciones** con formulario guiado y ayudas de redacción.
+- **Vista previa A4 en vivo** (una columna, tipografía Arial, blanco y negro).
+- Secciones: datos personales, perfil, experiencia, habilidades, educación, proyectos, certificaciones y cursos, logros y publicaciones, voluntariado, idiomas y referencias.
+- Mostrar/ocultar y **reordenar secciones** sin romper la estructura ATS.
+- Ajustes de **tamaño de letra** (9.5–12 pt) e **idioma del CV** (español/inglés); la interfaz permanece en español.
+- **Puntaje ATS 0–100** con checklist detallado y consejos accionables (35 % formato, 35 % contenido, 20 % calidad, 10 % optimización).
+- **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
+- **Exportación**:
+  - PDF A4 con texto seleccionable mediante el diálogo de impresión del navegador.
+  - HTML autocontenido (CSS incluido) para abrir o publicar.
+  - JSON para respaldo o para importar en otro equipo.
+- Ejemplo ficticio precargable (“Cargar ejemplo”) y arranque en blanco.
+
+## Stack
+
+- [Angular 20](https://angular.dev/) standalone + signals y detección de cambios zoneless.
+- TypeScript estricto.
+- CSS propio, sin frameworks ni dependencias de UI.
+- Sin librerías de PDF: el PDF se genera desde el HTML con `@page A4` y el diálogo de impresión.
+
+## Ejecutar en local
+
+Requisitos: Node.js 20+ y npm.
+
+```bash
+cd /home/plurall/source/cv-ats
+npm install
+npm start
+```
+
+Abre <http://localhost:4200>.
+
+Para servir el build de producción:
+
+```bash
+npm run build
+npx http-server dist/cv-ats/browser -p 8080
+```
+
+## Pruebas
+
+```bash
+npm test
+# o, en un solo paso y sin modo watch:
+npm run test:ci
+```
+
+Cubren el motor ATS (pesos, puntaje, secciones ocultas), el guardado/borradores/importación y el renderizado del documento (escapado, orden de secciones, idioma y tamaño de letra).
+
+## Compilar y publicar
+
+```bash
+npm run build
+```
+
+El resultado queda en `dist/cv-ats/browser`.
+
+### GitHub Pages
+
+1. Crea el repositorio y sube el proyecto.
+2. Compila con el `base-href` correcto (por ejemplo, si el repo se llama `cv-ats`):
+
+   ```bash
+   npx ng build --base-href /cv-ats/
+   ```
+
+3. Publica el contenido de `dist/cv-ats/browser` en la rama `gh-pages` (o usa la acción de GitHub Pages).
+
+### Netlify / Vercel
+
+- Build command: `npm run build`
+- Publish directory: `dist/cv-ats/browser`
+- No requiere variables de entorno ni backend.
+
+> Si cambias el nombre del repositorio, ajusta el `base-href`. Para un dominio raíz, `--base-href /` es suficiente.
+
+## Estructura
+
+```
+src/
+  app/
+    ats/                 Panel visual del análisis ATS
+    core/
+      ats.service.ts     Motor de reglas y puntaje (100 % local)
+      cv-document.ts     Renderizador HTML + CSS del CV (fuente única)
+      cv-factory.ts      CV vacío y CV de ejemplo
+      cv-labels.ts       Etiquetas ES/EN, meses y utilidades
+      cv-store.service.ts Borradores, autoguardado y localStorage
+      export.service.ts  PDF por impresión, HTML y JSON
+    editor/              Formulario guiado, pestañas y diálogo de borradores
+    landing/             Página de inicio
+    preview/             Vista previa A4
+    models/              Modelo de datos y tipos del reporte ATS
+  styles.css             Reset y estilos globales
+```
+
+El mismo renderizador (`renderCvBody` + `buildCvCss`) alimenta la vista previa y la exportación, de modo que lo que se ve es exactamente lo que se descarga.
+
+## Motor ATS
+
+| Categoría | Peso | Qué revisa |
+| --- | ---: | --- |
+| Formato | 35 | Una columna, sin foto/íconos, tamaño de letra, fechas consistentes, PDF de texto y márgenes A4. |
+| Contenido | 35 | Contacto completo, titular, perfil de 3–5 líneas, experiencia con fechas, verbos de acción, logros cuantificados, educación y habilidades por categorías. |
+| Calidad | 20 | Extensión de 1–2 páginas, bullets de 1–2 líneas, sin frases débiles, sin datos sensibles, texto limpio. |
+| Optimización | 10 | Títulos de sección estándar, palabras clave del cargo y amplitud de habilidades. |
+
+Umbrales: **verde ≥ 85**, **ámbar 60–84**, **rojo < 60**. El puntaje es orientativo: no existe un estándar único de ATS y cada empresa configura el suyo. No bloquea la descarga; solo advierte.
+
+Las secciones ocultas no suman puntaje (el análisis solo considera lo que realmente se imprime).
+
+## Privacidad y datos
+
+- Claves de almacenamiento:
+  - `cv-ats:v1:drafts` — índice de borradores.
+  - `cv-ats:v1:active` — id del borrador abierto.
+  - `cv-ats:v1:cv:<id>` — contenido de cada CV.
+- Todo se guarda en el navegador. Si se limpian los datos del navegador, los borradores se pierden.
+- El JSON exportado permite respaldar o mover un CV a otro equipo mediante “Mis CVs → Importar JSON”.
+- No se envían datos personales a terceros.
+
+## Decisiones de diseño ATS
+
+- Una sola columna, sin tablas, columnas paralelas ni cajas flotantes.
+- Sin foto, íconos, barras de nivel ni gráficos.
+- Fuente estándar (Arial/Helvetica) y texto seleccionable en el PDF.
+- Encabezados de sección reconocibles y fechas mes/año consistentes.
+- Énfasis en verbos de acción y resultados cuantificados.
+- Sin datos sensibles (edad, estado civil, documento, nacionalidad, religión).
+
+## Limitaciones conocidas
+
+- El PDF depende del diálogo de impresión: el usuario debe elegir “Guardar como PDF”, desactivar encabezados/pies y, si quiere conservar bordes, activar “Gráficos de fondo”.
+- No incluye análisis semántico con IA ni comparación contra una oferta de trabajo (se acordó mantenerlo 100 % local y determinista).
+- No hay sincronización en la nube ni cuentas: el respaldo es el JSON.
+- El puntaje es una guía, no una garantía de pasar un ATS específico.

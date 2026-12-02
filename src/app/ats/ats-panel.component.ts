@@ -1,0 +1,124 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { AtsCheck, AtsReport } from '../models/cv.model';
+
+interface CheckGroup {
+  key: string;
+  label: string;
+  score: number;
+  earned: number;
+  total: number;
+  checks: AtsCheck[];
+}
+
+const STATUS_LABEL: Record<AtsCheck['status'], string> = {
+  pass: 'Cumple',
+  warn: 'Mejorable',
+  fail: 'Falta',
+};
+
+const STATUS_ICON: Record<AtsCheck['status'], string> = {
+  pass: '✓',
+  warn: '!',
+  fail: '×',
+};
+
+const LEVEL_TITLE = {
+  good: 'Compatible con ATS',
+  mid: 'Apto, con ajustes pendientes',
+  low: 'Necesita trabajo',
+} as const;
+
+@Component({
+  selector: 'app-ats-panel',
+  template: `
+    <div class="ats">
+      <div class="ats-hero" [class]="'ats-hero is-' + report().level">
+        <div class="gauge" [style.background]="gaugeStyle()">
+          <div class="gauge-inner">
+            <strong>{{ report().score }}</strong>
+            <span>/ 100</span>
+          </div>
+        </div>
+        <div class="ats-hero-copy">
+          <h2>{{ levelTitle() }}</h2>
+          <p>
+            Puntaje calculado en tu navegador. Corrige los puntos marcados para acercarte a 100.
+          </p>
+        </div>
+      </div>
+
+      <div class="category-list">
+        @for (group of groups(); track group.key) {
+          <div class="category">
+            <div class="category-head">
+              <span>{{ group.label }}</span>
+              <span class="category-score">{{ group.score }}%</span>
+            </div>
+            <div class="bar"><span [style.width.%]="group.score"></span></div>
+            <p class="category-meta">{{ group.earned }} / {{ group.total }} puntos</p>
+          </div>
+        }
+      </div>
+
+      <div class="checks">
+        @for (group of groups(); track group.key) {
+          <section class="check-group">
+            <h3>{{ group.label }}</h3>
+            <ul>
+              @for (check of group.checks; track check.id) {
+                <li [class]="'check is-' + check.status">
+                  <span class="icon" aria-hidden="true">{{ icon(check) }}</span>
+                  <div>
+                    <p class="check-label">
+                      {{ check.label }}
+                      <span class="sr-only">— {{ statusLabel(check) }}</span>
+                    </p>
+                    <p class="check-hint">{{ check.hint }}</p>
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+  `,
+  styleUrl: './ats-panel.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AtsPanelComponent {
+  readonly report = input.required<AtsReport>();
+
+  readonly groups = computed<CheckGroup[]>(() => {
+    const report = this.report();
+    return report.categories.map((category) => ({
+      key: category.key,
+      label: category.label,
+      score: category.score,
+      earned: category.earned,
+      total: category.total,
+      checks: report.checks.filter((check) => check.category === category.key),
+    }));
+  });
+
+  readonly levelTitle = computed(() => LEVEL_TITLE[this.report().level]);
+
+  readonly gaugeStyle = computed(() => {
+    const score = this.report().score;
+    const color =
+      this.report().level === 'good'
+        ? '#1f7a3d'
+        : this.report().level === 'mid'
+          ? '#a86b00'
+          : '#a12a1f';
+    return `conic-gradient(${color} ${score * 3.6}deg, #e6e6e2 0deg)`;
+  });
+
+  icon(check: AtsCheck): string {
+    return STATUS_ICON[check.status];
+  }
+
+  statusLabel(check: AtsCheck): string {
+    return STATUS_LABEL[check.status];
+  }
+}

@@ -1,0 +1,89 @@
+import { AtsService } from './ats.service';
+import { createEmptyCv, createSampleCv } from './cv-factory';
+
+describe('AtsService', () => {
+  let service: AtsService;
+
+  beforeEach(() => {
+    service = new AtsService();
+  });
+
+  it('uses the agreed weights (35 + 35 + 20 + 10)', () => {
+    const report = service.analyze(createSampleCv());
+    const totals = Object.fromEntries(
+      report.categories.map((category) => [category.key, category.total]),
+    );
+    expect(totals).toEqual({
+      format: 35,
+      content: 35,
+      quality: 20,
+      optimization: 10,
+    });
+    expect(report.checks.reduce((sum, check) => sum + check.weight, 0)).toBe(100);
+  });
+
+  it('scores a complete sample CV as ATS compatible', () => {
+    const report = service.analyze(createSampleCv());
+    expect(report.score).toBeGreaterThanOrEqual(85);
+    expect(report.level).toBe('good');
+    expect(report.checks.filter((check) => check.status === 'fail')).toEqual([]);
+  });
+
+  it('scores a blank CV low and flags missing contact data', () => {
+    const report = service.analyze(createEmptyCv());
+    expect(report.score).toBeLessThan(60);
+    expect(report.level).toBe('low');
+    const contact = report.checks.find((check) => check.id === 'content-contact');
+    expect(contact?.status).toBe('fail');
+    expect(contact?.earned).toBe(0);
+  });
+
+  it('gives partial credit when only some contact fields exist', () => {
+    const cv = createEmptyCv();
+    cv.header.email = 'persona@example.com';
+    cv.header.phone = '3001234567';
+    const report = service.analyze(cv);
+    const contact = report.checks.find((check) => check.id === 'content-contact');
+    expect(contact?.earned).toBe(4);
+    expect(contact?.status).toBe('warn');
+  });
+
+  it('penalizes weak phrases and sensitive personal data', () => {
+    const cv = createSampleCv();
+    cv.experience[0].bullets = [
+      'Responsable de atender las solicitudes de clientes.',
+      'Ayudé a mejorar el proceso de facturación.',
+      'Participe en reuniones semanales con el equipo.',
+    ];
+    cv.summary = 'Estado civil: soltera. Edad: 30 años. ' + cv.summary;
+    const report = service.analyze(cv);
+    expect(
+      report.checks.find((check) => check.id === 'quality-weak-phrases')?.status,
+    ).toBe('fail');
+    expect(
+      report.checks.find((check) => check.id === 'quality-sensitive')?.status,
+    ).toBe('fail');
+  });
+
+  it('does not score content from hidden sections', () => {
+    const cv = createSampleCv();
+    cv.hiddenSections = ['experience', 'skills'];
+    const report = service.analyze(cv);
+    expect(
+      report.checks.find((check) => check.id === 'content-experience-dates')?.status,
+    ).toBe('fail');
+    expect(
+      report.checks.find((check) => check.id === 'opt-skills-breadth')?.status,
+    ).toBe('fail');
+    expect(report.score).toBeLessThan(85);
+  });
+
+  it('detects job-title keywords repeated outside the headline', () => {
+    const cv = createSampleCv();
+    cv.header.role = 'Ingeniera de Datos';
+    cv.summary = cv.summary.replace('Desarrolladora Full Stack Senior', 'Profesional');
+    const report = service.analyze(cv);
+    const keywords = report.checks.find((check) => check.id === 'opt-role-keywords');
+    expect(keywords?.status).not.toBe('pass');
+  });
+});
