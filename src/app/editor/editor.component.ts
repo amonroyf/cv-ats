@@ -32,13 +32,14 @@ import {
   Volunteer,
 } from '../models/cv.model';
 import { AtsPanelComponent } from '../ats/ats-panel.component';
+import { AtsTextComponent } from '../ats/ats-text.component';
 import { CvPreviewComponent } from '../preview/cv-preview.component';
 
-type Tab = 'preview' | 'ats';
+type Tab = 'preview' | 'ats' | 'text';
 
 @Component({
   selector: 'app-editor',
-  imports: [FormsModule, RouterLink, CvPreviewComponent, AtsPanelComponent],
+  imports: [FormsModule, RouterLink, CvPreviewComponent, AtsPanelComponent, AtsTextComponent],
   templateUrl: './editor.component.html',
   styleUrl: './editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

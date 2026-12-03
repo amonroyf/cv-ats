@@ -971,6 +971,15 @@
             {{ report().score }}
           </span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'text'"
+          [class.active]="tab() === 'text'"
+          (click)="tab.set('text')"
+        >
+          Texto ATS
+        </button>
       </div>
 
       @if (tab() === 'preview') {
@@ -988,7 +997,7 @@
           </label>
         </div>
         <app-cv-preview [cv]="cv()" [zoom]="zoom()" />
-      } @else {
+      } @else if (tab() === 'ats') {
         <div class="ats-wrap">
           <app-ats-panel
             [report]="report()"
@@ -996,6 +1005,10 @@
             [jobText]="jobDescription()"
             (jobTextChange)="jobDescription.set($event)"
           />
+        </div>
+      } @else {
+        <div class="ats-wrap">
+          <app-ats-text [cv]="cv()" />
         </div>
       }
     </aside>

@@ -20,6 +20,7 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - Ajustes de **tamaño de letra** (10–12 pt) e **idioma del CV** (español/inglés); la interfaz permanece en español.
 - **Puntaje ATS 0–100** con checklist detallado y consejos accionables (35 % formato, 35 % contenido, 20 % calidad, 10 % optimización).
 - **Comparador de vacante**: pega la descripción del puesto y resalta palabras clave presentes y faltantes en el CV. 100 % local, sin IA ni llamadas externas.
+- **Texto para ATS**: pestaña con el CV en texto plano, en orden de lectura y copiable, más avisos de secciones vacías, viñetas de más de dos líneas y fechas incompletas.
 - **Deshacer/Rehacer** con botones y atajos `Ctrl+Z` / `Ctrl+Shift+Z` (20 pasos, solo durante la sesión).
 - **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
 - **Exportación**:
