@@ -74,6 +74,17 @@ npm run build
 
 El resultado queda en `dist/cv-ats/browser`.
 
+### Google Cloud / Firebase Hosting (producción)
+
+Producción: <https://mihojadevidahoy.web.app> (proyecto `stalwart-coast-439901-d0`).
+
+```bash
+./deploy.sh            # build + deploy
+./deploy.sh no-build   # solo publicar el build existente
+```
+
+> 📖 **Guía completa de despliegue:** Ver [DEPLOY.md](DEPLOY.md)
+
 ### GitHub Pages
 
 1. Crea el repositorio y sube el proyecto.
