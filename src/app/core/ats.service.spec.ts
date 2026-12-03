@@ -65,6 +65,15 @@ describe('AtsService', () => {
     ).toBe('fail');
   });
 
+  it('flags a CV that is too long for two pages', () => {
+    const cv = createSampleCv();
+    cv.summary = 'x'.repeat(6000);
+    const report = service.analyze(cv);
+    expect(
+      report.checks.find((check) => check.id === 'quality-length')?.status,
+    ).toBe('fail');
+  });
+
   it('does not score content from hidden sections', () => {
     const cv = createSampleCv();
     cv.hiddenSections = ['experience', 'skills'];

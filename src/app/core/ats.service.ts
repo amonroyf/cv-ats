@@ -378,15 +378,16 @@ export class AtsService {
     });
 
     // ---------- Calidad (20) ----------
-    const textLength = cvPlainText(cv).length;
+    const textLength = cvPlainText(view).length;
+    const maxCharsForTwoPages = Math.round((4200 * 11) / cv.fontSize);
     add({
       id: 'quality-length',
       category: 'quality',
       weight: 5,
       fraction:
-        textLength >= 800 && textLength <= 7200
+        textLength >= 800 && textLength <= maxCharsForTwoPages
           ? 1
-          : textLength >= 500 && textLength <= 9000
+          : textLength >= 500 && textLength <= maxCharsForTwoPages * 1.35
             ? 0.5
             : 0,
       label: 'Extensión de 1 a 2 páginas',

@@ -323,12 +323,18 @@ ${p('ul')}{padding-left:20px;}
   const print = `
 @page { size: A4; margin: 18mm 16mm; }
 @media print {
-  ${self}{margin:0;padding:0;max-width:100%;font-size:var(--cv-font-size,10.5pt);line-height:1.35;}
-  ${p('.cv-header h1')}{font-size:1.9em;}
-  ${p('.cv-header .cv-role')}{font-size:1.1em;}
+  ${self}{margin:0;padding:0;max-width:100%;font-size:calc(var(--cv-font-size,11pt) - 0.5pt);line-height:1.3;}
+  ${p('.cv-header')}{padding-bottom:8px;margin-bottom:12px;}
+  ${p('.cv-header h1')}{font-size:1.9em;margin-bottom:2px;}
+  ${p('.cv-header .cv-role')}{font-size:1.1em;margin-bottom:6px;}
   ${p('.cv-header .cv-contact')}{font-size:.9em;}
-  ${p('.cv-section > h2')}{font-size:1.05em;}
-  ${p('article.job')}{break-inside:avoid;}
+  ${p('.cv-section')}{margin-bottom:12px;}
+  ${p('.cv-section > h2')}{font-size:1.05em;margin-bottom:6px;padding-bottom:2px;}
+  ${p('article.job')}{margin-bottom:10px;break-inside:avoid;}
+  ${p('article.job ul')}{margin-top:2px;}
+  ${p('article.job li')}{margin-bottom:2px;}
+  ${p('.job-meta')}{margin-bottom:4px;}
+  ${p('article.project, article.certification, article.achievement, article.reference')}{margin-bottom:8px;}
   ${p('a')}{color:#111;text-decoration:none;}
 }
 `;
