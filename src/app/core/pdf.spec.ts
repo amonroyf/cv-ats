@@ -1,5 +1,10 @@
 import { createSampleCv } from './cv-factory';
+import { buildCvBlocks } from './cv-layout';
 import { buildPdfCv } from './pdf';
+
+function countRules(pdf: string): number {
+  return (pdf.match(/ l S/g) ?? []).length;
+}
 
 function hexOfWinAnsi(text: string): string {
   // subconjunto usado en los tests: ASCII + Latin-1
@@ -67,6 +72,25 @@ describe('pdf', () => {
     const hidden = buildPdfCv(cv);
     // sin experiencia, el PDF es más corto y no contiene sus datos
     expect(hidden.length).toBeLessThan(visible.length);
+  });
+
+  it('uses the same type sizes as the preview', () => {
+    const cv = createSampleCv();
+    cv.fontSize = 11;
+    const pdf = buildPdfCv(cv);
+    expect(pdf).toContain('/F2 22.00 Tf'); // nombre: 2em
+    expect(pdf).toContain('/F2 11.99 Tf'); // encabezado de sección: 1.09em
+    expect(pdf).toContain('/F3 10.45 Tf'); // metadatos en cursiva: 0.95em
+  });
+
+  it('draws the header rule and one rule per visible section, like the preview', () => {
+    const cv = createSampleCv();
+    const sections = new Set(
+      buildCvBlocks(cv)
+        .filter((block) => block.t === 'heading')
+        .map((block) => block.section),
+    ).size;
+    expect(countRules(buildPdfCv(cv))).toBe(sections + 1);
   });
 
   it('paginates long CVs across multiple A4 pages', () => {
