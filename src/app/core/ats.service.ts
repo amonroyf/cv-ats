@@ -347,7 +347,7 @@ export class AtsService {
       weight: 5,
       fraction: 1,
       label: 'PDF de texto y márgenes A4',
-      hint: 'El PDF se genera desde HTML con texto seleccionable y márgenes A4; nunca lo escanees como imagen.',
+      hint: 'El PDF se genera localmente con texto seleccionable, márgenes A4 y sin encabezados/pies; nunca lo escanees como imagen.',
     });
 
     // ---------- Contenido (35) ----------

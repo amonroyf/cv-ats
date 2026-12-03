@@ -75,7 +75,7 @@
         <div class="download-panel">
           <button type="button" (click)="downloadPdf(); download.open = false">
             <strong>PDF (A4)</strong>
-            <span>Abre el diálogo de impresión: elige “Guardar como PDF”.</span>
+            <span>PDF limpio generado por la app: sin encabezados ni pies, sin número de página.</span>
           </button>
           <button type="button" (click)="downloadDocx(); download.open = false">
             <strong>DOCX (Word)</strong>
@@ -94,8 +94,8 @@
             <span>Respaldo editable para reimportar en este u otro equipo.</span>
           </button>
           <p class="download-hint">
-            En el diálogo de impresión activa “Gráficos de fondo” si quieres conservar
-            los bordes, y desactiva encabezados y pies de página.
+            <strong>PDF limpio:</strong> se genera directamente, sin abrir el diálogo de
+            impresión; no incluye encabezado, pie, fecha, título ni número de página.
           </p>
         </div>
       </details>

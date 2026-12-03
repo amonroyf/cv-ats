@@ -23,7 +23,7 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - **Deshacer/Rehacer** con botones y atajos `Ctrl+Z` / `Ctrl+Shift+Z` (20 pasos, solo durante la sesión).
 - **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
 - **Exportación**:
-  - PDF A4 con texto seleccionable mediante el diálogo de impresión del navegador.
+  - PDF A4 limpio generado localmente: texto seleccionable, sin encabezado/pie, sin número de página, sin nada añadido por el navegador.
   - DOCX (Word) generado localmente, para portales que exigen archivo de Word.
   - Texto plano (TXT) para la prueba de “copiar y pegar en un editor de texto”.
   - HTML autocontenido (CSS incluido) para abrir o publicar.
@@ -35,7 +35,7 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - [Angular 20](https://angular.dev/) standalone + signals y detección de cambios zoneless.
 - TypeScript estricto.
 - CSS propio, sin frameworks ni dependencias de UI.
-- Sin librerías de PDF: el PDF se genera desde el HTML con `@page A4` y el diálogo de impresión.
+- Sin librerías de PDF: el PDF se escribe a mano en JS nativo (`core/pdf.ts`, PDF-1.4, fuentes base-14 Helvetica + WinAnsi), sin backend.
 
 ## Ejecutar en local
 
@@ -107,7 +107,8 @@ src/
       cv-labels.ts       Etiquetas ES/EN, meses y utilidades
       cv-store.service.ts Borradores, autoguardado y localStorage
       docx.ts            Generador DOCX nativo (ZIP + XML, sin dependencias)
-      export.service.ts  PDF por impresión, DOCX, TXT, HTML y JSON
+      pdf.ts             Generador de PDF nativo (PDF-1.4, Helvetica, sin dependencias)
+      export.service.ts  PDF limpio, DOCX, TXT, HTML y JSON
     editor/              Formulario guiado, pestañas y diálogo de borradores
     landing/             Página de inicio
     preview/             Vista previa A4
@@ -156,7 +157,7 @@ Guías consultadas (MIT, Virginia Tech, University at Buffalo, Roche, Indeed, gu
 
 ## Limitaciones conocidas
 
-- El PDF depende del diálogo de impresión: el usuario debe elegir “Guardar como PDF”, desactivar encabezados/pies y, si quiere conservar bordes, activar “Gráficos de fondo”.
+- El PDF es un generador mínimo (no pixel-perfect frente a Chrome): una columna limpia, A4, orden correcto, texto seleccionable, Helvetica base-14 + WinAnsi; la paginación puede variar sutilmente. HTML/TXT/DOCX están como respaldo si un ATS concreto falla.
 - El DOCX generado es un WordprocessingML mínimo y válido (probado con `unzip` y validación XML): texto con formato básico, sin estilos complejos ni historial de cambios.
 - No hay sincronización en la nube ni cuentas: el respaldo es el JSON.
 - El comparador usa coincidencia léxica sencilla (palabras sueltas, plurales y variantes de género); no interpreta sinónimos ni contexto.

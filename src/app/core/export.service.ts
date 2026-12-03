@@ -3,40 +3,18 @@ import { CvData } from '../models/cv.model';
 import { buildCvDocument } from './cv-document';
 import { buildCvText } from './cv-outline';
 import { buildDocxCv } from './docx';
+import { buildPdfCv } from './pdf';
 import { slugify } from './cv-labels';
 
 @Injectable({ providedIn: 'root' })
 export class ExportService {
+  /**
+   * PDF limpio generado por la app: sin diálogo de impresión, sin encabezado
+   * ni pie de página, sin número de página, sin nada añadido por el navegador.
+   */
   downloadPdf(cv: CvData): void {
-    const html = buildCvDocument(cv);
-    const iframe = document.createElement('iframe');
-    iframe.setAttribute('aria-hidden', 'true');
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    iframe.srcdoc = html;
-
-    const cleanup = () => {
-      window.setTimeout(() => iframe.remove(), 500);
-    };
-
-    iframe.onload = () => {
-      const target = iframe.contentWindow;
-      if (!target) {
-        iframe.remove();
-        return;
-      }
-      window.setTimeout(() => {
-        target.focus();
-        target.print();
-        cleanup();
-      }, 150);
-    };
-
-    document.body.appendChild(iframe);
+    const pdf = buildPdfCv(cv);
+    this.downloadBlob(`${this.fileName(cv)}.pdf`, new Blob([pdf], { type: 'application/pdf' }));
   }
 
   downloadHtml(cv: CvData): void {
