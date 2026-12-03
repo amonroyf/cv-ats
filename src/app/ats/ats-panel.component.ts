@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { AtsCheck, AtsReport } from '../models/cv.model';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AtsCheck, AtsReport, CvData } from '../models/cv.model';
+import { AtsService, JobMatch } from '../core/ats.service';
 
 interface CheckGroup {
   key: string;
@@ -30,6 +32,7 @@ const LEVEL_TITLE = {
 
 @Component({
   selector: 'app-ats-panel',
+  imports: [FormsModule],
   template: `
     <div class="ats">
       <div class="ats-hero" [class]="'ats-hero is-' + report().level">
@@ -42,10 +45,55 @@ const LEVEL_TITLE = {
         <div class="ats-hero-copy">
           <h2>{{ levelTitle() }}</h2>
           <p>
-            Puntaje calculado en tu navegador. Corrige los puntos marcados para acercarte a 100.
+            Puntaje calculado en tu navegador. Corrige los puntos marcados para
+            acercarte a 100.
           </p>
         </div>
       </div>
+
+      <section class="job-match" aria-labelledby="job-match-title">
+        <h2 id="job-match-title">Comparar con una oferta</h2>
+        <p class="job-help">
+          Pega aquí la descripción del puesto. Detectamos palabras clave que aparecen
+          en la convocatoria y faltan en tu CV. Todo se calcula en local.
+        </p>
+        <textarea
+          rows="4"
+          aria-label="Descripción de la oferta de trabajo"
+          placeholder="Ej. Buscamos desarrollador con experiencia en Java, Spring Boot, Kubernetes y PostgreSQL…"
+          [ngModel]="jobText()"
+          (ngModelChange)="jobTextChange.emit($event)"
+        ></textarea>
+
+        @if (jobMatch(); as match) {
+          <div class="match-summary">
+            <strong>{{ match.coverage }}% de coincidencia</strong>
+            <span>{{ match.matched.length }} de {{ match.keywords.length }} palabras clave presentes</span>
+          </div>
+          <h3>Palabras clave presentes</h3>
+          <div class="chips">
+            @for (word of match.matched; track word) {
+              <span class="chip chip-ok">{{ word }}</span>
+            } @empty {
+              <span class="chip-none">Ninguna detectada todavía.</span>
+            }
+          </div>
+          <h3>Faltan en tu CV</h3>
+          <div class="chips">
+            @for (word of match.missing; track word) {
+              <span class="chip chip-missing">{{ word }}</span>
+            } @empty {
+              <span class="chip-none">No faltan palabras clave detectadas.</span>
+            }
+          </div>
+          <p class="job-note">
+            Sugerencia: usa estas palabras de forma natural en tu perfil, experiencia
+            o habilidades solo si realmente las dominas.
+          </p>
+        } @else {
+          <p class="job-empty">El resultado aparecerá cuando pegues el texto de la oferta.</p>
+        }
+      </section>
 
       <div class="category-list">
         @for (group of groups(); track group.key) {
@@ -87,7 +135,17 @@ const LEVEL_TITLE = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AtsPanelComponent {
+  private readonly ats = inject(AtsService);
+
   readonly report = input.required<AtsReport>();
+  readonly cv = input.required<CvData>();
+  readonly jobText = input('');
+  readonly jobTextChange = output<string>();
+
+  readonly jobMatch = computed<JobMatch | null>(() => {
+    const text = this.jobText();
+    return text.trim() ? this.ats.compareJob(this.cv(), text) : null;
+  });
 
   readonly groups = computed<CheckGroup[]>(() => {
     const report = this.report();
@@ -109,7 +167,7 @@ export class AtsPanelComponent {
       this.report().level === 'good'
         ? '#1f7a3d'
         : this.report().level === 'mid'
-          ? '#a86b00'
+          ? '#8a5a00'
           : '#a12a1f';
     return `conic-gradient(${color} ${score * 3.6}deg, #e6e6e2 0deg)`;
   });

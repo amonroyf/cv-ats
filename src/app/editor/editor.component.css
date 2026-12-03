@@ -674,6 +674,118 @@
   line-height: 1.45;
 }
 
+.btn-icon {
+  min-width: 34px;
+  padding: 8px 9px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.mobile-jump {
+  display: none;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #ddd;
+  background: #fafaf8;
+}
+
+.mobile-jump button {
+  flex: 1;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.reorder-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px -4px 8px;
+  padding: 2px 4px;
+}
+
+.drag-handle {
+  color: #777;
+  cursor: grab;
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+}
+
+.reorder-hint {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-right: auto;
+}
+
+.reorder-bar button,
+.bullet-actions button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #bbb;
+  background: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+}
+
+.reorder-bar button:disabled,
+.bullet-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.bullet-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 6px;
+  align-items: start;
+  border: 1px solid #e2e2dc;
+  padding: 5px 6px;
+  margin-bottom: 6px;
+  background: #fff;
+}
+
+.bullet-row textarea {
+  border: 1px solid #ddd;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  resize: vertical;
+  width: 100%;
+}
+
+.bullet-actions {
+  display: grid;
+  gap: 3px;
+}
+
+.bullet-actions .link-danger {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.add-bullet {
+  margin-top: 2px;
+}
+
+.entry.is-dragging,
+.bullet-row.is-dragging {
+  opacity: 0.45;
+}
+
+.entry.is-drop-target,
+.bullet-row.is-drop-target {
+  outline: 2px solid #111;
+  outline-offset: 1px;
+}
+
 @media (max-width: 1080px) {
   .brand-name {
     display: none;
@@ -690,6 +802,9 @@
   .app-shell {
     height: auto;
     min-height: 100vh;
+  }
+  .mobile-jump {
+    display: flex;
   }
   .app-bar {
     flex-wrap: wrap;

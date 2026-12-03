@@ -10,6 +10,39 @@ import {
 import { ATS_CATEGORY_LABELS } from './cv-labels';
 import { cvPlainText } from './cv-document';
 
+export interface JobMatch {
+  keywords: string[];
+  matched: string[];
+  missing: string[];
+  coverage: number;
+}
+
+const JOB_STOPWORDS = new Set([
+  'de', 'del', 'la', 'el', 'los', 'las', 'una', 'uno', 'que', 'con', 'para', 'por',
+  'como', 'más', 'muy', 'sobre', 'entre', 'desde', 'hasta', 'durante', 'según',
+  'experiencia', 'experiencias', 'conocimientos', 'habilidades', 'capacidad',
+  'persona', 'perfil', 'cargo', 'puesto', 'funciones', 'tareas', 'responsabilidades',
+  'requisitos', 'requerimientos', 'buscamos', 'ofrecemos', 'postulante', 'candidato',
+  'empresa', 'equipo', 'trabajo', 'laboral', 'años', 'año', 'deseo', 'debe', 'será',
+  'the', 'and', 'for', 'with', 'from', 'this', 'that', 'have', 'has', 'our', 'your',
+  'you', 'are', 'will', 'into', 'about', 'role', 'position', 'required', 'requirements',
+  'skills', 'ability', 'experience', 'years', 'team', 'work', 'company', 'job',
+  'candidate', 'profile', 'responsibilities', 'knowledge', 'looking', 'need',
+  'bueno', 'buena', 'buenos', 'buenas', 'mejor', 'mejores',
+]);
+
+function containsWord(text: string, word: string): boolean {
+  const variants = new Set<string>([word]);
+  if (word.endsWith('s')) variants.add(word.slice(0, -1));
+  // "desarrolladora" y "desarrollador" se tratan como la misma palabra clave.
+  if (word.length > 5 && word.endsWith('a')) variants.add(word.slice(0, -1));
+  if (word.length > 5 && (word.endsWith('o') || word.endsWith('or'))) variants.add(word + 'a');
+  return [...variants].some((variant) => {
+    const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(text);
+  });
+}
+
 const ACTION_VERBS = new Set([
   'lidere',
   'disene',
@@ -507,4 +540,31 @@ export class AtsService {
       checks,
     };
   }
+
+  compareJob(cv: CvData, jobDescription: string): JobMatch | null {
+    if (!jobDescription.trim()) return null;
+
+    const frequencies = new Map<string, number>();
+    for (const token of normalizeText(jobDescription).split(/[^a-z0-9]+/)) {
+      if (token.length < 4 || JOB_STOPWORDS.has(token)) continue;
+      frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
+    }
+    const keywords = [...frequencies.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 24)
+      .map(([word]) => word);
+
+    const visibleText = normalizeText(cvPlainText(applyVisibility(cv)));
+    const matched = keywords.filter((word) => containsWord(visibleText, word));
+    const missing = keywords.filter((word) => !containsWord(visibleText, word));
+    return {
+      keywords,
+      matched,
+      missing,
+      coverage: keywords.length
+        ? Math.round((matched.length / keywords.length) * 100)
+        : 0,
+    };
+  }
+
 }

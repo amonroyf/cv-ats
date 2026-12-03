@@ -19,7 +19,27 @@
     </div>
 
     <div class="bar-actions">
-      <button type="button" class="btn btn-outline" (click)="draftsOpen.set(true)">
+      <button
+        type="button"
+        class="btn btn-outline btn-icon"
+        (click)="undo()"
+        [disabled]="!store.canUndo()"
+        title="Deshacer (Ctrl+Z)"
+        aria-label="Deshacer"
+      >
+        ↶
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline btn-icon"
+        (click)="redo()"
+        [disabled]="!store.canRedo()"
+        title="Rehacer (Ctrl+Shift+Z)"
+        aria-label="Rehacer"
+      >
+        ↷
+      </button>
+      <button type="button" class="btn btn-outline" (click)="openDrafts()">
         Mis CVs ({{ drafts().length }})
       </button>
 
@@ -75,8 +95,13 @@
     </div>
   </header>
 
+  <div class="mobile-jump" role="group" aria-label="Navegación rápida">
+    <button type="button" (click)="jumpTo('form')">Editar CV</button>
+    <button type="button" (click)="jumpTo('preview')">Ver CV / ATS</button>
+  </div>
+
   <main class="workspace">
-    <section class="form-pane" aria-label="Editor de la hoja de vida">
+    <section id="form-pane" class="form-pane" aria-label="Editor de la hoja de vida">
       <div class="pane-intro">
         <h1>Edita tu hoja de vida</h1>
         <p>
@@ -196,24 +221,6 @@
                 />
                 Mostrar en el CV
               </label>
-              <div class="order-buttons">
-                <button
-                  type="button"
-                  (click)="moveSection(key, -1)"
-                  [disabled]="isFirst(key)"
-                  aria-label="Subir sección"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  (click)="moveSection(key, 1)"
-                  [disabled]="isLast(key)"
-                  aria-label="Bajar sección"
-                >
-                  ↓
-                </button>
-              </div>
             </div>
 
             @switch (key) {
@@ -234,7 +241,21 @@
 
               @case ('experience') {
                 @for (job of cv().experience; track job.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('experience', i)"
+                    [class.is-drop-target]="isDropTarget('experience', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'experience', i)"
+                    (dragover)="allowDrop($event, 'experience:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'experience', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('experience', i, -1)" [disabled]="i === 0" aria-label="Subir puesto">↑</button>
+                      <button type="button" (click)="moveCard('experience', i, 1)" [disabled]="i === cv().experience.length - 1" aria-label="Bajar puesto">↓</button>
+                    </div>
                     <legend>Puesto {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -292,18 +313,39 @@
                       />
                       Trabajo actual
                     </label>
-                    <label class="field">
-                      <span>Logros (uno por línea)</span>
-                      <textarea
-                        rows="5"
-                        placeholder="Lideré…&#10;Implementé…&#10;Reduje…"
-                        [ngModel]="bulletsText(job.bullets)"
-                        (ngModelChange)="setBullets(i, $event)"
-                      ></textarea>
+                    <div class="field">
+                      <span>Logros (un logro por línea)</span>
+                      @for (bullet of job.bullets; track $index; let b = $index) {
+                        <div
+                          class="bullet-row"
+                          [class.is-dragging]="isDragging('experience', i, 'bullet') && dragSource()?.bulletIndex === b"
+                          [class.is-drop-target]="isDropTarget('bullets-experience-' + i, b)"
+                          draggable="true"
+                          (dragstart)="$event.stopPropagation(); onDragStart($event, 'bullet', 'experience', i, b)"
+                          (dragover)="$event.stopPropagation(); allowDrop($event, 'bullets-experience-' + i + ':' + b)"
+                          (dragleave)="$event.stopPropagation(); clearDropTarget()"
+                          (drop)="$event.stopPropagation(); onDrop($event, 'bullet', 'experience', i, b)"
+                        >
+                          <span class="drag-handle" aria-hidden="true">⠿</span>
+                          <textarea
+                            rows="2"
+                            aria-label="Logro"
+                            placeholder="Lideré… o Reduje 42% el tiempo de proceso"
+                            [ngModel]="bullet"
+                            (ngModelChange)="setBulletAt('experience', i, b, $event)"
+                          ></textarea>
+                          <div class="bullet-actions">
+                            <button type="button" (click)="moveBullet('experience', i, b, -1)" [disabled]="b === 0" aria-label="Subir logro">↑</button>
+                            <button type="button" (click)="moveBullet('experience', i, b, 1)" [disabled]="b === job.bullets.length - 1" aria-label="Bajar logro">↓</button>
+                            <button type="button" class="link-danger" (click)="removeBullet('experience', i, b)" aria-label="Eliminar logro">×</button>
+                          </div>
+                        </div>
+                      }
+                      <button type="button" class="link add-bullet" (click)="addBullet('experience', i)">+ Añadir logro</button>
                       <small class="hint">
                         Empieza con un verbo en pasado e incluye un número: “Reduje 42% el tiempo de proceso”.
                       </small>
-                    </label>
+                    </div>
                     <div class="entry-actions">
                       <button type="button" class="link-danger" (click)="removeExperience(i)">
                         Eliminar puesto
@@ -320,7 +362,21 @@
 
               @case ('skills') {
                 @for (group of cv().skills; track group.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('skills', i)"
+                    [class.is-drop-target]="isDropTarget('skills', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'skills', i)"
+                    (dragover)="allowDrop($event, 'skills:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'skills', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('skills', i, -1)" [disabled]="i === 0" aria-label="Subir grupo">↑</button>
+                      <button type="button" (click)="moveCard('skills', i, 1)" [disabled]="i === cv().skills.length - 1" aria-label="Bajar grupo">↓</button>
+                    </div>
                     <legend>Grupo {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -358,7 +414,21 @@
 
               @case ('education') {
                 @for (item of cv().education; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('education', i)"
+                    [class.is-drop-target]="isDropTarget('education', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'education', i)"
+                    (dragover)="allowDrop($event, 'education:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'education', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('education', i, -1)" [disabled]="i === 0" aria-label="Subir estudio">↑</button>
+                      <button type="button" (click)="moveCard('education', i, 1)" [disabled]="i === cv().education.length - 1" aria-label="Bajar estudio">↓</button>
+                    </div>
                     <legend>Estudio {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -432,7 +502,21 @@
 
               @case ('projects') {
                 @for (item of cv().projects; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('projects', i)"
+                    [class.is-drop-target]="isDropTarget('projects', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'projects', i)"
+                    (dragover)="allowDrop($event, 'projects:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'projects', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('projects', i, -1)" [disabled]="i === 0" aria-label="Subir proyecto">↑</button>
+                      <button type="button" (click)="moveCard('projects', i, 1)" [disabled]="i === cv().projects.length - 1" aria-label="Bajar proyecto">↓</button>
+                    </div>
                     <legend>Proyecto {{ i + 1 }}</legend>
                     <label class="field">
                       <span>Nombre</span>
@@ -488,7 +572,21 @@
 
               @case ('certifications') {
                 @for (item of cv().certifications; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('certifications', i)"
+                    [class.is-drop-target]="isDropTarget('certifications', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'certifications', i)"
+                    (dragover)="allowDrop($event, 'certifications:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'certifications', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('certifications', i, -1)" [disabled]="i === 0" aria-label="Subir certificación">↑</button>
+                      <button type="button" (click)="moveCard('certifications', i, 1)" [disabled]="i === cv().certifications.length - 1" aria-label="Bajar certificación">↓</button>
+                    </div>
                     <legend>Certificación {{ i + 1 }}</legend>
                     <label class="field">
                       <span>Nombre</span>
@@ -548,7 +646,21 @@
 
               @case ('achievements') {
                 @for (item of cv().achievements; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('achievements', i)"
+                    [class.is-drop-target]="isDropTarget('achievements', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'achievements', i)"
+                    (dragover)="allowDrop($event, 'achievements:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'achievements', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('achievements', i, -1)" [disabled]="i === 0" aria-label="Subir logro">↑</button>
+                      <button type="button" (click)="moveCard('achievements', i, 1)" [disabled]="i === cv().achievements.length - 1" aria-label="Bajar logro">↓</button>
+                    </div>
                     <legend>Logro {{ i + 1 }}</legend>
                     <label class="field">
                       <span>Título</span>
@@ -595,7 +707,21 @@
 
               @case ('volunteering') {
                 @for (item of cv().volunteering; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('volunteering', i)"
+                    [class.is-drop-target]="isDropTarget('volunteering', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'volunteering', i)"
+                    (dragover)="allowDrop($event, 'volunteering:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'volunteering', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('volunteering', i, -1)" [disabled]="i === 0" aria-label="Subir voluntariado">↑</button>
+                      <button type="button" (click)="moveCard('volunteering', i, 1)" [disabled]="i === cv().volunteering.length - 1" aria-label="Bajar voluntariado">↓</button>
+                    </div>
                     <legend>Voluntariado {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -635,14 +761,35 @@
                         />
                       </label>
                     </div>
-                    <label class="field">
-                      <span>Logros (uno por línea)</span>
-                      <textarea
-                        rows="3"
-                        [ngModel]="bulletsText(item.bullets)"
-                        (ngModelChange)="setVolunteerBullets(i, $event)"
-                      ></textarea>
-                    </label>
+                    <div class="field">
+                      <span>Logros (un logro por línea)</span>
+                      @for (bullet of item.bullets; track $index; let b = $index) {
+                        <div
+                          class="bullet-row"
+                          [class.is-dragging]="isDragging('volunteering', i, 'bullet') && dragSource()?.bulletIndex === b"
+                          [class.is-drop-target]="isDropTarget('bullets-volunteering-' + i, b)"
+                          draggable="true"
+                          (dragstart)="$event.stopPropagation(); onDragStart($event, 'bullet', 'volunteering', i, b)"
+                          (dragover)="$event.stopPropagation(); allowDrop($event, 'bullets-volunteering-' + i + ':' + b)"
+                          (dragleave)="$event.stopPropagation(); clearDropTarget()"
+                          (drop)="$event.stopPropagation(); onDrop($event, 'bullet', 'volunteering', i, b)"
+                        >
+                          <span class="drag-handle" aria-hidden="true">⠿</span>
+                          <textarea
+                            rows="2"
+                            aria-label="Logro de voluntariado"
+                            [ngModel]="bullet"
+                            (ngModelChange)="setBulletAt('volunteering', i, b, $event)"
+                          ></textarea>
+                          <div class="bullet-actions">
+                            <button type="button" (click)="moveBullet('volunteering', i, b, -1)" [disabled]="b === 0" aria-label="Subir logro">↑</button>
+                            <button type="button" (click)="moveBullet('volunteering', i, b, 1)" [disabled]="b === item.bullets.length - 1" aria-label="Bajar logro">↓</button>
+                            <button type="button" class="link-danger" (click)="removeBullet('volunteering', i, b)" aria-label="Eliminar logro">×</button>
+                          </div>
+                        </div>
+                      }
+                      <button type="button" class="link add-bullet" (click)="addBullet('volunteering', i)">+ Añadir logro</button>
+                    </div>
                     <div class="entry-actions">
                       <button type="button" class="link-danger" (click)="removeVolunteer(i)">
                         Eliminar voluntariado
@@ -659,7 +806,21 @@
 
               @case ('languages') {
                 @for (item of cv().languages; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('languages', i)"
+                    [class.is-drop-target]="isDropTarget('languages', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'languages', i)"
+                    (dragover)="allowDrop($event, 'languages:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'languages', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('languages', i, -1)" [disabled]="i === 0" aria-label="Subir idioma">↑</button>
+                      <button type="button" (click)="moveCard('languages', i, 1)" [disabled]="i === cv().languages.length - 1" aria-label="Bajar idioma">↓</button>
+                    </div>
                     <legend>Idioma {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -705,7 +866,21 @@
                   Mostrar “Referencias disponibles a solicitud”
                 </label>
                 @for (item of cv().references; track item.id; let i = $index) {
-                  <fieldset class="entry">
+                  <fieldset class="entry"
+                    [class.is-dragging]="isDragging('references', i)"
+                    [class.is-drop-target]="isDropTarget('references', i)"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, 'card', 'references', i)"
+                    (dragover)="allowDrop($event, 'references:' + i)"
+                    (dragleave)="clearDropTarget()"
+                    (drop)="onDrop($event, 'card', 'references', i)"
+                  >
+                    <div class="reorder-bar">
+                      <span class="drag-handle" aria-hidden="true">⠿</span>
+                      <span class="reorder-hint">Arrastra para reordenar</span>
+                      <button type="button" (click)="moveCard('references', i, -1)" [disabled]="i === 0" aria-label="Subir referencia">↑</button>
+                      <button type="button" (click)="moveCard('references', i, 1)" [disabled]="i === cv().references.length - 1" aria-label="Bajar referencia">↓</button>
+                    </div>
                     <legend>Referencia {{ i + 1 }}</legend>
                     <div class="grid two">
                       <label class="field">
@@ -761,7 +936,7 @@
       }
     </section>
 
-    <aside class="preview-pane" aria-label="Vista previa y análisis">
+    <aside id="preview-pane" class="preview-pane" aria-label="Vista previa y análisis">
       <div class="tabs" role="tablist">
         <button
           type="button"
@@ -808,7 +983,12 @@
         <app-cv-preview [cv]="cv()" [zoom]="zoom()" />
       } @else {
         <div class="ats-wrap">
-          <app-ats-panel [report]="report()" />
+          <app-ats-panel
+            [report]="report()"
+            [cv]="cv()"
+            [jobText]="jobDescription()"
+            (jobTextChange)="jobDescription.set($event)"
+          />
         </div>
       }
     </aside>
@@ -818,7 +998,9 @@
 @if (draftsOpen()) {
   <div class="overlay" (click)="draftsOpen.set(false)">
     <div
+      id="drafts-modal"
       class="modal"
+      tabindex="-1"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drafts-title"

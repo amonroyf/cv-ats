@@ -1,5 +1,6 @@
 import { CvStoreService } from './cv-store.service';
 import { createSampleCv } from './cv-factory';
+import { SECTION_KEYS } from '../models/cv.model';
 
 describe('CvStoreService', () => {
   beforeEach(() => {
@@ -108,4 +109,41 @@ describe('CvStoreService', () => {
     expect(imported!.fontSize).toBe(11);
     expect(imported!.sectionOrder.length).toBe(10);
   });
+  it('keeps the ATS section order fixed even when importing another order', () => {
+    const store = new CvStoreService();
+    store.ensureDraft();
+    const cv = createSampleCv();
+    cv.sectionOrder = ['references', 'summary'];
+    const imported = store.importCv(JSON.stringify({ cv }));
+
+    expect(imported!.sectionOrder).toEqual(SECTION_KEYS);
+  });
+
+  it('supports undo and redo within the session', async () => {
+    const store = new CvStoreService();
+    store.ensureDraft();
+    expect(store.canUndo()).toBeFalse();
+
+    store.update((draft) => {
+      draft.header.fullName = 'Primero';
+    });
+    expect(store.canUndo()).toBeTrue();
+    // Las ediciones rápidas se agrupan en un solo paso de historial.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    store.update((draft) => {
+      draft.header.fullName = 'Segundo';
+    });
+    store.undo();
+    expect(store.cv()?.header.fullName).toBe('Primero');
+    expect(store.canRedo()).toBeTrue();
+
+    store.redo();
+    expect(store.cv()?.header.fullName).toBe('Segundo');
+    expect(store.canRedo()).toBeFalse();
+
+    store.newDraft(false);
+    expect(store.canUndo()).toBeFalse();
+  });
+
 });

@@ -65,6 +65,46 @@ describe('AtsService', () => {
     ).toBe('fail');
   });
 
+  it('extracts missing keywords from a pasted job description', () => {
+    const cv = createSampleCv();
+    const description =
+      'Buscamos una persona con experiencia en Java, Spring Boot, PostgreSQL y React. ' +
+      'Requisitos: trabajo en equipo y buenas habilidades de comunicación.';
+    const match = service.compareJob(cv, description);
+
+    expect(match).not.toBeNull();
+    expect(match!.keywords).toContain('java');
+    expect(match!.keywords).toContain('spring');
+    expect(match!.keywords).toContain('postgresql');
+    expect(match!.keywords).toContain('react');
+    expect(match!.keywords).not.toContain('experiencia');
+    expect(match!.keywords).not.toContain('equipo');
+    expect(match!.matched).toContain('java');
+    expect(match!.missing).toContain('react');
+    expect(match!.coverage).toBeGreaterThan(0);
+    expect(match!.coverage).toBeLessThan(100);
+  });
+
+  it('matches gender variants of the same keyword', () => {
+    const cv = createSampleCv();
+    const match = service.compareJob(cv, 'Buscamos desarrollador senior.');
+    expect(match!.matched).toContain('desarrollador');
+  });
+
+  it('returns no match for an empty job description', () => {
+    expect(service.compareJob(createSampleCv(), '   ')).toBeNull();
+  });
+
+  it('does not match keywords that only exist in hidden sections', () => {
+    const cv = createSampleCv();
+    cv.skills[0].items.push('Kubernetes');
+    const description = 'Necesitamos Kubernetes en el equipo.';
+
+    expect(service.compareJob(cv, description)!.matched).toContain('kubernetes');
+    cv.hiddenSections = ['skills'];
+    expect(service.compareJob(cv, description)!.missing).toContain('kubernetes');
+  });
+
   it('flags a CV that is too long for two pages', () => {
     const cv = createSampleCv();
     cv.summary = 'x'.repeat(6000);

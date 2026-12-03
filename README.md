@@ -15,9 +15,12 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - **Editor por secciones** con formulario guiado y ayudas de redacción.
 - **Vista previa A4 en vivo** (una columna, tipografía Arial, blanco y negro).
 - Secciones: datos personales, perfil, experiencia, habilidades, educación, proyectos, certificaciones y cursos, logros y publicaciones, voluntariado, idiomas y referencias.
-- Mostrar/ocultar y **reordenar secciones** sin romper la estructura ATS.
+- Orden de secciones **fijo ATS** (no se puede alterar); cada sección se puede mostrar/ocultar.
+- **Arrastrar y soltar** para reordenar tarjetas (empleos, proyectos, skills, etc.) y logros dentro de su sección, con botones de flechas como alternativa accesible.
 - Ajustes de **tamaño de letra** (9.5–12 pt) e **idioma del CV** (español/inglés); la interfaz permanece en español.
 - **Puntaje ATS 0–100** con checklist detallado y consejos accionables (35 % formato, 35 % contenido, 20 % calidad, 10 % optimización).
+- **Comparador de vacante**: pega la descripción del puesto y resalta palabras clave presentes y faltantes en el CV. 100 % local, sin IA ni llamadas externas.
+- **Deshacer/Rehacer** con botones y atajos `Ctrl+Z` / `Ctrl+Shift+Z` (20 pasos, solo durante la sesión).
 - **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
 - **Exportación**:
   - PDF A4 con texto seleccionable mediante el diálogo de impresión del navegador.
@@ -147,4 +150,5 @@ Las secciones ocultas no suman puntaje (el análisis solo considera lo que realm
 - El PDF depende del diálogo de impresión: el usuario debe elegir “Guardar como PDF”, desactivar encabezados/pies y, si quiere conservar bordes, activar “Gráficos de fondo”.
 - No incluye análisis semántico con IA ni comparación contra una oferta de trabajo (se acordó mantenerlo 100 % local y determinista).
 - No hay sincronización en la nube ni cuentas: el respaldo es el JSON.
+- El comparador usa coincidencia léxica sencilla (palabras sueltas, plurales y variantes de género); no interpreta sinónimos ni contexto.
 - El puntaje es una guía, no una garantía de pasar un ATS específico.

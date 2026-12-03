@@ -56,11 +56,6 @@ function sanitizeCv(raw: unknown): CvData | null {
   if (!candidate['header'] || typeof candidate['header'] !== 'object') return null;
 
   const base = createEmptyCv(asText(candidate['docName']).trim() || 'Mi CV');
-  const order = Array.isArray(candidate['sectionOrder'])
-    ? candidate['sectionOrder'].filter((key): key is SectionKey =>
-        SECTION_KEYS.includes(key as SectionKey),
-      )
-    : [];
   const hidden = Array.isArray(candidate['hiddenSections'])
     ? candidate['hiddenSections'].filter((key): key is SectionKey =>
         SECTION_KEYS.includes(key as SectionKey),
@@ -153,7 +148,7 @@ function sanitizeCv(raw: unknown): CvData | null {
       contact: asText(item['contact']),
     })),
     referencesOnRequest: candidate['referencesOnRequest'] !== false,
-    sectionOrder: order.length === SECTION_KEYS.length ? order : [...SECTION_KEYS],
+    sectionOrder: [...SECTION_KEYS],
     hiddenSections: hidden,
   };
 }
@@ -165,6 +160,12 @@ export class CvStoreService {
   readonly saveState = signal<'saved' | 'saving' | 'error'>('saved');
 
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private undoStack: CvData[] = [];
+  private redoStack: CvData[] = [];
+  private lastChangeAt = 0;
+
+  readonly canUndo = signal(false);
+  readonly canRedo = signal(false);
 
   constructor() {
     this.drafts.set(this.readIndex());
@@ -187,6 +188,7 @@ export class CvStoreService {
 
   newDraft(sample = false): CvData {
     this.persistNow();
+    this.clearHistory();
     const draft = sample ? createSampleCv() : createEmptyCv(this.nextName());
     this.cv.set(draft);
     this.upsertDraftMeta(draft);
@@ -199,6 +201,7 @@ export class CvStoreService {
     const stored = readJson<unknown>(CV_KEY(id));
     const cv = sanitizeCv(stored);
     if (!cv) return null;
+    this.clearHistory();
     cv.id = id;
     this.cv.set(cv);
     this.setActive(id);
@@ -262,6 +265,7 @@ export class CvStoreService {
     const cv = sanitizeCv(payload && typeof payload === 'object' && 'cv' in payload ? payload.cv : parsed);
     if (!cv) return null;
     this.persistNow();
+    this.clearHistory();
     cv.id = uid();
     cv.docName = cv.docName || 'CV importado';
     this.cv.set(cv);
@@ -274,6 +278,16 @@ export class CvStoreService {
   update(mutator: (draft: CvData) => void): void {
     const current = this.cv();
     if (!current) return;
+
+    const now = Date.now();
+    if (now - this.lastChangeAt > 500) {
+      this.undoStack.push(structuredClone(current));
+      if (this.undoStack.length > 20) this.undoStack.shift();
+      this.redoStack = [];
+      this.lastChangeAt = now;
+      this.syncHistory();
+    }
+
     const draft = structuredClone(current);
     mutator(draft);
     draft.updatedAt = new Date().toISOString();
@@ -282,6 +296,30 @@ export class CvStoreService {
     this.saveState.set('saving');
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.persistNow(), 250);
+  }
+
+  undo(): void {
+    const current = this.cv();
+    const previous = this.undoStack.pop();
+    if (!current || !previous) return;
+    this.redoStack.push(structuredClone(current));
+    this.lastChangeAt = 0;
+    this.cv.set(previous);
+    this.upsertDraftMeta(previous);
+    this.persistNow();
+    this.syncHistory();
+  }
+
+  redo(): void {
+    const current = this.cv();
+    const next = this.redoStack.pop();
+    if (!current || !next) return;
+    this.undoStack.push(structuredClone(current));
+    this.lastChangeAt = 0;
+    this.cv.set(next);
+    this.upsertDraftMeta(next);
+    this.persistNow();
+    this.syncHistory();
   }
 
   persistNow(): void {
@@ -297,6 +335,18 @@ export class CvStoreService {
       this.upsertDraftMeta(current);
       this.setActive(current.id);
     }
+  }
+
+  private clearHistory(): void {
+    this.undoStack = [];
+    this.redoStack = [];
+    this.lastChangeAt = 0;
+    this.syncHistory();
+  }
+
+  private syncHistory(): void {
+    this.canUndo.set(this.undoStack.length > 0);
+    this.canRedo.set(this.redoStack.length > 0);
   }
 
   private nextName(): string {

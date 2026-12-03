@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  HostListener,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AtsService } from '../core/ats.service';
@@ -6,6 +14,7 @@ import { CvStoreService } from '../core/cv-store.service';
 import { ExportService } from '../core/export.service';
 import { SECTION_LABELS } from '../core/cv-labels';
 import { createEmptyCv, uid } from '../core/cv-factory';
+import { moveItem } from '../core/list-utils';
 import {
   Achievement,
   Certification,
@@ -36,6 +45,7 @@ type Tab = 'preview' | 'ats';
 })
 export class EditorComponent {
   readonly store = inject(CvStoreService);
+  private readonly document = inject(DOCUMENT);
   private readonly ats = inject(AtsService);
   private readonly exporter = inject(ExportService);
 
@@ -43,6 +53,14 @@ export class EditorComponent {
   readonly zoom = signal(0.85);
   readonly draftsOpen = signal(false);
   readonly drafts = this.store.drafts;
+  readonly jobDescription = signal('');
+  readonly dragSource = signal<{
+    kind: 'card' | 'bullet';
+    list: string;
+    index: number;
+    bulletIndex?: number;
+  } | null>(null);
+  readonly dragOver = signal<string | null>(null);
 
   readonly cv = computed<CvData>(() => this.store.cv() ?? createEmptyCv());
   readonly report = computed(() => this.ats.analyze(this.cv()));
@@ -146,18 +164,6 @@ export class EditorComponent {
     }
   }
 
-  sectionIndex(key: SectionKey): number {
-    return this.cv().sectionOrder.indexOf(key);
-  }
-
-  isFirst(key: SectionKey): boolean {
-    return this.sectionIndex(key) === 0;
-  }
-
-  isLast(key: SectionKey): boolean {
-    return this.sectionIndex(key) === SECTION_KEYS.length - 1;
-  }
-
   // ---------- Experiencia ----------
   addExperience(): void {
     this.store.update((draft) => {
@@ -188,13 +194,6 @@ export class EditorComponent {
     });
   }
 
-  bulletsText(bullets: string[]): string {
-    return bullets.join('\n');
-  }
-
-  setBullets(index: number, value: string): void {
-    this.patchExperience(index, { bullets: value.split('\n') });
-  }
 
   // ---------- Educación ----------
   addEducation(): void {
@@ -347,10 +346,6 @@ export class EditorComponent {
     });
   }
 
-  setVolunteerBullets(index: number, value: string): void {
-    this.patchVolunteer(index, { bullets: value.split('\n') });
-  }
-
   // ---------- Idiomas ----------
   addLanguage(): void {
     this.store.update((draft) => {
@@ -397,6 +392,183 @@ export class EditorComponent {
     this.store.update((draft) => {
       draft.referencesOnRequest = value;
     });
+  }
+
+  isDragging(list: string, index: number, kind: 'card' | 'bullet' = 'card'): boolean {
+    const source = this.dragSource();
+    return !!source && source.kind === kind && source.list === list && source.index === index;
+  }
+
+  isDropTarget(list: string, index: number): boolean {
+    return this.dragOver() === `${list}:${index}`;
+  }
+
+  // ---------- Arrastrar y soltar (solo dentro de una sección) ----------
+  onDragStart(
+    event: DragEvent,
+    kind: 'card' | 'bullet',
+    list: string,
+    index: number,
+    bulletIndex?: number,
+  ): void {
+    const source = { kind, list, index, bulletIndex };
+    this.dragSource.set(source);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', JSON.stringify(source));
+    }
+  }
+
+  allowDrop(event: DragEvent, key: string): void {
+    event.preventDefault();
+    this.dragOver.set(key);
+  }
+
+  clearDropTarget(): void {
+    this.dragOver.set(null);
+  }
+
+  onDrop(
+    event: DragEvent,
+    kind: 'card' | 'bullet',
+    list: string,
+    index: number,
+    bulletIndex?: number,
+  ): void {
+    event.preventDefault();
+    this.dragOver.set(null);
+
+    let source = this.dragSource();
+    const raw = event.dataTransfer?.getData('text/plain');
+    if (!source && raw) {
+      try {
+        source = JSON.parse(raw) as typeof source;
+      } catch {
+        source = null;
+      }
+    }
+    this.dragSource.set(null);
+    if (!source || source.kind !== kind || source.list !== list) return;
+
+    if (kind === 'card') {
+      this.reorderCards(list, source.index, index);
+    } else if (source.bulletIndex !== undefined && bulletIndex !== undefined) {
+      this.reorderBullets(list, source.index, source.bulletIndex, bulletIndex);
+    }
+  }
+
+  private reorderCards(list: string, from: number, to: number): void {
+    this.store.update((draft) => {
+      const arrays = draft as unknown as Record<string, unknown[]>;
+      const target = arrays[list];
+      if (target) moveItem(target, from, to);
+    });
+  }
+
+  private reorderBullets(list: string, card: number, from: number, to: number): void {
+    this.store.update((draft) => {
+      const arrays = draft as unknown as Record<string, Array<{ bullets: string[] }>>;
+      const item = arrays[list]?.[card];
+      if (item) moveItem(item.bullets, from, to);
+    });
+  }
+
+  moveCard(list: string, index: number, delta: number): void {
+    this.reorderCards(list, index, index + delta);
+  }
+
+  moveBullet(list: string, card: number, index: number, delta: number): void {
+    this.reorderBullets(list, card, index, index + delta);
+  }
+
+  setBulletAt(list: string, card: number, index: number, value: string): void {
+    this.store.update((draft) => {
+      const arrays = draft as unknown as Record<string, Array<{ bullets: string[] }>>;
+      const item = arrays[list]?.[card];
+      if (item) item.bullets[index] = value;
+    });
+  }
+
+  addBullet(list: string, card: number): void {
+    this.store.update((draft) => {
+      const arrays = draft as unknown as Record<string, Array<{ bullets: string[] }>>;
+      arrays[list]?.[card]?.bullets.push('');
+    });
+  }
+
+  removeBullet(list: string, card: number, index: number): void {
+    this.store.update((draft) => {
+      const arrays = draft as unknown as Record<string, Array<{ bullets: string[] }>>;
+      arrays[list]?.[card]?.bullets.splice(index, 1);
+    });
+  }
+
+  bulletKey(card: unknown, index: number): string {
+    return `${index}-${(card as { id?: string })?.id ?? index}`;
+  }
+
+  // ---------- Deshacer / rehacer ----------
+  undo(): void {
+    this.store.undo();
+  }
+
+  redo(): void {
+    this.store.redo();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (this.draftsOpen()) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.draftsOpen.set(false);
+      } else if (event.key === 'Tab') {
+        this.trapFocus(event);
+      }
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    const typing =
+      !!target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !typing) {
+      event.preventDefault();
+      if (event.shiftKey) this.store.redo();
+      else this.store.undo();
+    }
+  }
+
+  private trapFocus(event: KeyboardEvent): void {
+    const modal = this.document.getElementById('drafts-modal');
+    if (!modal) return;
+    const focusables = Array.from(
+      modal.querySelectorAll<HTMLElement>('button, input, [href], [tabindex]:not([tabindex="-1"])'),
+    ).filter((element) => element.offsetParent !== null);
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && this.document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && this.document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  openDrafts(): void {
+    this.draftsOpen.set(true);
+    setTimeout(() => this.document.getElementById('drafts-modal')?.focus(), 0);
+  }
+
+  jumpTo(target: 'form' | 'preview'): void {
+    const id = target === 'form' ? 'form-pane' : 'preview-pane';
+    this.document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ---------- Exportación ----------
