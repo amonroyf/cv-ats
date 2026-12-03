@@ -62,7 +62,6 @@
           (ngModelChange)="setFontSize(+$event)"
           aria-label="Tamaño de letra del CV"
         >
-          <option [ngValue]="9.5">9.5 pt</option>
           <option [ngValue]="10">10 pt</option>
           <option [ngValue]="10.5">10.5 pt</option>
           <option [ngValue]="11">11 pt</option>
@@ -77,6 +76,14 @@
           <button type="button" (click)="downloadPdf(); download.open = false">
             <strong>PDF (A4)</strong>
             <span>Abre el diálogo de impresión: elige “Guardar como PDF”.</span>
+          </button>
+          <button type="button" (click)="downloadDocx(); download.open = false">
+            <strong>DOCX (Word)</strong>
+            <span>Para portales que exigen archivo de Word. Texto simple y una columna.</span>
+          </button>
+          <button type="button" (click)="downloadTxt(); download.open = false">
+            <strong>Texto plano (TXT)</strong>
+            <span>Pégalo en un editor de texto: así verifica un ATS el orden de tu CV.</span>
           </button>
           <button type="button" (click)="downloadHtml(); download.open = false">
             <strong>HTML autocontenido</strong>

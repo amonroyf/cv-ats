@@ -189,6 +189,28 @@ const SENSITIVE_PATTERNS: RegExp[] = [
   /\bnumero de identificacion\b/, /\bnumero de identificación\b/,
 ];
 
+// Siglas frecuentes y su término completo (ES/EN) para la sugerencia de
+// "escribe el término completo la primera vez" de las guías ATS 2025-26.
+const ACRONYMS: Record<string, string[]> = {
+  seo: ['search engine optimization', 'optimización de motores de búsqueda'],
+  crm: ['customer relationship management', 'gestión de relaciones con el cliente'],
+  kpi: ['key performance indicator', 'indicador clave de desempeño'],
+  roi: ['return on investment', 'retorno de la inversión'],
+  erp: ['enterprise resource planning', 'planificación de recursos empresariales'],
+  ux: ['user experience', 'experiencia de usuario'],
+  ui: ['user interface', 'interfaz de usuario'],
+  saas: ['software as a service', 'software como servicio'],
+  api: ['application programming interface', 'interfaz de programación de aplicaciones'],
+  sdk: ['software development kit', 'kit de desarrollo de software'],
+  sla: ['service level agreement', 'acuerdo de nivel de servicio'],
+  okr: ['objectives and key results', 'objetivos y resultados clave'],
+  b2b: ['business to business'],
+  b2c: ['business to consumer'],
+  ml: ['machine learning', 'aprendizaje automático'],
+  nlp: ['natural language processing', 'procesamiento de lenguaje natural'],
+  bi: ['business intelligence', 'inteligencia de negocios'],
+};
+
 export function normalizeText(value: string): string {
   return value
     .normalize('NFD')
@@ -272,6 +294,14 @@ export class AtsService {
       ].join(' '),
     );
     const summaryLength = view.summary.trim().length;
+    // Guías ATS 2025-26: la experiencia debe ir de más reciente a más antiguo.
+    const datedExperience = view.experience.filter((job) =>
+      /^\d{4}-\d{2}$/.test(job.startDate),
+    );
+    let orderedPairs = 0;
+    for (let i = 1; i < datedExperience.length; i++) {
+      if (datedExperience[i].startDate <= datedExperience[i - 1].startDate) orderedPairs++;
+    }
 
     // ---------- Formato (35) ----------
     add({
@@ -294,9 +324,10 @@ export class AtsService {
       id: 'format-font',
       category: 'format',
       weight: 5,
-      fraction: cv.fontSize >= 9.5 && cv.fontSize <= 12 ? 1 : 0.5,
-      label: 'Tamaño de letra legible (9.5–12 pt)',
-      hint: 'Usa entre 9.5 y 12 pt. Fuera de ese rango el PDF puede quedar demasiado denso o difícil de leer.',
+      fraction:
+        cv.fontSize >= 10 && cv.fontSize <= 12 ? 1 : cv.fontSize > 12 ? 0.5 : 0,
+      label: 'Tamaño de letra legible (10–12 pt)',
+      hint: 'Usa entre 10 y 12 pt: las guías ATS actuales desaconsejan fuentes menores a 10 pt.',
     });
     const datedEntries = [...view.experience, ...view.education];
     const validDates = datedEntries.filter((entry) =>
@@ -346,7 +377,7 @@ export class AtsService {
     add({
       id: 'content-summary',
       category: 'content',
-      weight: 4,
+      weight: 3,
       fraction:
         summaryLength >= 300 && summaryLength <= 900
           ? 1
@@ -371,7 +402,7 @@ export class AtsService {
     add({
       id: 'content-action-verbs',
       category: 'content',
-      weight: 6,
+      weight: 5,
       fraction: bullets.length ? verbCount / bullets.length : 0,
       label: 'Bullets con verbos de acción',
       hint: 'Empieza cada logro con un verbo en pasado: lideré, implementé, reduje, diseñé. Evita “responsable de”.',
@@ -380,7 +411,7 @@ export class AtsService {
     add({
       id: 'content-metrics',
       category: 'content',
-      weight: 5,
+      weight: 4,
       fraction: bullets.length ? clamp(quantified / bullets.length / 0.3) : 0,
       label: 'Logros cuantificados',
       hint: 'Incluye números, porcentajes o tiempos en al menos un tercio de tus bullets: “reduje 42%”, “12.000 usuarios”.',
@@ -408,6 +439,17 @@ export class AtsService {
         : 0,
       label: 'Habilidades agrupadas por categoría',
       hint: 'Organiza las tecnologías en grupos (Backend, Frontend, Bases de datos) en lugar de una lista suelta.',
+    });
+    add({
+      id: 'content-chronological',
+      category: 'content',
+      weight: 3,
+      fraction:
+        datedExperience.length < 2
+          ? 1
+          : orderedPairs / (datedExperience.length - 1),
+      label: 'Experiencia de más reciente a más antigua',
+      hint: 'Ordena los empleos en orden cronológico inverso: los ATS leen las fechas de arriba hacia abajo para calcular tu trayectoria.',
     });
 
     // ---------- Calidad (20) ----------
@@ -486,7 +528,7 @@ export class AtsService {
     add({
       id: 'opt-titles',
       category: 'optimization',
-      weight: 4,
+      weight: 3,
       fraction: 1,
       label: 'Títulos de sección estándar',
       hint: 'La plantilla usa títulos reconocibles (“Experiencia Laboral”, “Educación”), no nombres creativos que el ATS no entiende.',
@@ -511,10 +553,30 @@ export class AtsService {
     add({
       id: 'opt-skills-breadth',
       category: 'optimization',
-      weight: 3,
+      weight: 2,
       fraction: skillCount >= 8 ? 1 : skillCount >= 5 ? 0.5 : 0,
       label: 'Suficientes habilidades relevantes',
       hint: 'Incluye al menos 8 tecnologías o competencias, priorizando las que aparecen en la oferta de trabajo.',
+    });
+    // Guías ATS 2025-26: escribe el término completo con la sigla entre
+    // paréntesis la primera vez para que el ATS encuentre ambas búsquedas.
+    const rawText = cvPlainText(view);
+    const foundAcronyms = Object.keys(ACRONYMS).filter((acronym) =>
+      new RegExp(`\\b${acronym}s?\\b`, 'i').test(rawText),
+    );
+    const expandedAcronyms = foundAcronyms.filter((acronym) =>
+      ACRONYMS[acronym].some((full) => allText.includes(normalizeText(full))),
+    );
+    add({
+      id: 'opt-acronyms',
+      category: 'optimization',
+      weight: 2,
+      fraction:
+        foundAcronyms.length === 0
+          ? 1
+          : 0.5 + 0.5 * (expandedAcronyms.length / foundAcronyms.length),
+      label: 'Siglas explicadas entre paréntesis',
+      hint: 'La primera vez que uses una sigla, escribe el término completo seguido de la sigla: “interfaz de programación de aplicaciones (API)”. Así el ATS encuentra las dos búsquedas.',
     });
 
     const categories: AtsCategory[] = (

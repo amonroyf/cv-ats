@@ -135,4 +135,43 @@ describe('AtsService', () => {
     const keywords = report.checks.find((check) => check.id === 'opt-role-keywords');
     expect(keywords?.status).not.toBe('pass');
   });
+
+  it('flags experience that is not in reverse chronological order', () => {
+    const cv = createSampleCv();
+    const report = service.analyze(cv);
+    expect(report.checks.find((check) => check.id === 'content-chronological')?.status).toBe(
+      'pass',
+    );
+
+    // Se invierte el orden: el empleo más antiguo queda primero.
+    cv.experience.reverse();
+    const reordered = service.analyze(cv);
+    expect(
+      reordered.checks.find((check) => check.id === 'content-chronological')?.status,
+    ).toBe('fail');
+  });
+
+  it('suggests spelling out acronyms on first use', () => {
+    const cv = createSampleCv();
+    cv.summary = `${cv.summary} Manejo diario de SEO y CRM.`;
+    const report = service.analyze(cv);
+    const acronyms = report.checks.find((check) => check.id === 'opt-acronyms');
+    expect(acronyms?.status).toBe('warn');
+    expect(acronyms?.earned).toBeLessThan(acronyms!.weight);
+
+    cv.summary = `${cv.summary} Optimización de motores de búsqueda (SEO), gestión de relaciones con el cliente (CRM) e interfaz de programación de aplicaciones (API).`;
+    const expanded = service.analyze(cv);
+    expect(expanded.checks.find((check) => check.id === 'opt-acronyms')?.status).toBe('pass');
+  });
+
+  it('requires at least 10 pt of font size', () => {
+    const cv = createSampleCv();
+    cv.fontSize = 9.5;
+    const report = service.analyze(cv);
+    expect(report.checks.find((check) => check.id === 'format-font')?.status).toBe('fail');
+    cv.fontSize = 10;
+    expect(service.analyze(cv).checks.find((check) => check.id === 'format-font')?.status).toBe(
+      'pass',
+    );
+  });
 });

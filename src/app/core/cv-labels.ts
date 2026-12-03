@@ -98,7 +98,8 @@ export function formatRange(
   const end = current
     ? UI_TEXT.present[language]
     : formatMonth(endDate, language);
-  if (start && end) return `${start} – ${end}`;
+  // Guion sin espacios: los ATS esperan "Enero 2024-Marzo 2025".
+  if (start && end) return `${start}-${end}`;
   return start || end || '';
 }
 

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CvData } from '../models/cv.model';
 import { buildCvDocument } from './cv-document';
+import { buildCvText } from './cv-outline';
+import { buildDocxCv } from './docx';
 import { slugify } from './cv-labels';
 
 @Injectable({ providedIn: 'root' })
@@ -55,6 +57,21 @@ export class ExportService {
     );
   }
 
+  downloadDocx(cv: CvData): void {
+    const blob = new Blob([buildDocxCv(cv) as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    this.downloadBlob(`${this.fileName(cv)}.docx`, blob);
+  }
+
+  downloadTxt(cv: CvData): void {
+    this.download(
+      `${this.fileName(cv)}.txt`,
+      buildCvText(cv),
+      'text/plain;charset=utf-8',
+    );
+  }
+
   async readJsonFile(file: File): Promise<string> {
     return file.text();
   }
@@ -65,7 +82,10 @@ export class ExportService {
   }
 
   private download(filename: string, content: string, type: string): void {
-    const blob = new Blob([content], { type });
+    this.downloadBlob(filename, new Blob([content], { type }));
+  }
+
+  private downloadBlob(filename: string, blob: Blob): void {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

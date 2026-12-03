@@ -71,7 +71,11 @@ function sanitizeCv(raw: unknown): CvData | null {
     createdAt: asText(candidate['createdAt']) || base.createdAt,
     updatedAt: new Date().toISOString(),
     language: candidate['language'] === 'en' ? 'en' : 'es',
-    fontSize: Number.isFinite(size) && size >= 9.5 && size <= 12 ? size : 11,
+    // Mínimo 10 pt: por debajo los ATS y los lectores humanos lo penalizan.
+    fontSize:
+      Number.isFinite(size) && size >= 9.5 && size <= 12
+        ? Math.min(12, Math.max(10, size))
+        : 11,
     header: {
       fullName: asText(header['fullName']),
       role: asText(header['role']),

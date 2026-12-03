@@ -1,6 +1,6 @@
 # ATS CV Studio
 
-Aplicación web para crear una hoja de vida en formato compatible con sistemas **ATS** (Applicant Tracking System). Formulario guiado, vista previa A4 en vivo, puntaje ATS con recomendaciones y exportación a PDF, HTML y JSON.
+Aplicación web para crear una hoja de vida en formato compatible con sistemas **ATS** (Applicant Tracking System). Formulario guiado, vista previa A4 en vivo, puntaje ATS con recomendaciones, comparador de palabras clave contra la oferta y exportación a PDF, DOCX, TXT, HTML y JSON.
 
 Funciona **sin backend ni registro**: los borradores se guardan en el `localStorage` del navegador y nada se envía a un servidor.
 
@@ -17,13 +17,15 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - Secciones: datos personales, perfil, experiencia, habilidades, educación, proyectos, certificaciones y cursos, logros y publicaciones, voluntariado, idiomas y referencias.
 - Orden de secciones **fijo ATS** (no se puede alterar); cada sección se puede mostrar/ocultar.
 - **Arrastrar y soltar** para reordenar tarjetas (empleos, proyectos, skills, etc.) y logros dentro de su sección, con botones de flechas como alternativa accesible.
-- Ajustes de **tamaño de letra** (9.5–12 pt) e **idioma del CV** (español/inglés); la interfaz permanece en español.
+- Ajustes de **tamaño de letra** (10–12 pt) e **idioma del CV** (español/inglés); la interfaz permanece en español.
 - **Puntaje ATS 0–100** con checklist detallado y consejos accionables (35 % formato, 35 % contenido, 20 % calidad, 10 % optimización).
 - **Comparador de vacante**: pega la descripción del puesto y resalta palabras clave presentes y faltantes en el CV. 100 % local, sin IA ni llamadas externas.
 - **Deshacer/Rehacer** con botones y atajos `Ctrl+Z` / `Ctrl+Shift+Z` (20 pasos, solo durante la sesión).
 - **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
 - **Exportación**:
   - PDF A4 con texto seleccionable mediante el diálogo de impresión del navegador.
+  - DOCX (Word) generado localmente, para portales que exigen archivo de Word.
+  - Texto plano (TXT) para la prueba de “copiar y pegar en un editor de texto”.
   - HTML autocontenido (CSS incluido) para abrir o publicar.
   - JSON para respaldo o para importar en otro equipo.
 - Ejemplo ficticio precargable (“Cargar ejemplo”) y arranque en blanco.
@@ -100,10 +102,12 @@ src/
     core/
       ats.service.ts     Motor de reglas y puntaje (100 % local)
       cv-document.ts     Renderizador HTML + CSS del CV (fuente única)
+      cv-outline.ts      Bloques del CV para exportar TXT
       cv-factory.ts      CV vacío y CV de ejemplo
       cv-labels.ts       Etiquetas ES/EN, meses y utilidades
       cv-store.service.ts Borradores, autoguardado y localStorage
-      export.service.ts  PDF por impresión, HTML y JSON
+      docx.ts            Generador DOCX nativo (ZIP + XML, sin dependencias)
+      export.service.ts  PDF por impresión, DOCX, TXT, HTML y JSON
     editor/              Formulario guiado, pestañas y diálogo de borradores
     landing/             Página de inicio
     preview/             Vista previa A4
@@ -117,10 +121,10 @@ El mismo renderizador (`renderCvBody` + `buildCvCss`) alimenta la vista previa y
 
 | Categoría | Peso | Qué revisa |
 | --- | ---: | --- |
-| Formato | 35 | Una columna, sin foto/íconos, tamaño de letra, fechas consistentes, PDF de texto y márgenes A4. |
-| Contenido | 35 | Contacto completo, titular, perfil de 3–5 líneas, experiencia con fechas, verbos de acción, logros cuantificados, educación y habilidades por categorías. |
+| Formato | 35 | Una columna, sin foto/íconos, tamaño de letra (10–12 pt), fechas consistentes, PDF de texto y márgenes A4. |
+| Contenido | 35 | Contacto completo, titular, perfil de 3–5 líneas, experiencia con fechas y en orden cronológico inverso, verbos de acción, logros cuantificados, educación y habilidades por categorías. |
 | Calidad | 20 | Extensión de 1–2 páginas, bullets de 1–2 líneas, sin frases débiles, sin datos sensibles, texto limpio. |
-| Optimización | 10 | Títulos de sección estándar, palabras clave del cargo y amplitud de habilidades. |
+| Optimización | 10 | Títulos de sección estándar, palabras clave del cargo, amplitud de habilidades y siglas explicadas entre paréntesis. |
 
 Umbrales: **verde ≥ 85**, **ámbar 60–84**, **rojo < 60**. El puntaje es orientativo: no existe un estándar único de ATS y cada empresa configura el suyo. No bloquea la descarga; solo advierte.
 
@@ -138,17 +142,22 @@ Las secciones ocultas no suman puntaje (el análisis solo considera lo que realm
 
 ## Decisiones de diseño ATS
 
+Guías consultadas (MIT, Virginia Tech, University at Buffalo, Roche, Indeed, guías 2026): el diseño sigue el "layout conservador" que recomiendan todas.
+
 - Una sola columna, sin tablas, columnas paralelas ni cajas flotantes.
 - Sin foto, íconos, barras de nivel ni gráficos.
-- Fuente estándar (Arial/Helvetica) y texto seleccionable en el PDF.
-- Encabezados de sección reconocibles y fechas mes/año consistentes.
+- Fuente estándar (Arial/Helvetica) de 10 a 12 pt y texto seleccionable en el PDF.
+- Datos de contacto en el cuerpo del documento, nunca en encabezados o pies de página.
+- Encabezados de sección reconocibles y fechas “Mes Año-Mes Año” sin espacios alrededor del guion.
+- Experiencia en orden cronológico inverso (lo más reciente primero).
+- Siglas explicadas entre paréntesis la primera vez que aparecen.
 - Énfasis en verbos de acción y resultados cuantificados.
 - Sin datos sensibles (edad, estado civil, documento, nacionalidad, religión).
 
 ## Limitaciones conocidas
 
 - El PDF depende del diálogo de impresión: el usuario debe elegir “Guardar como PDF”, desactivar encabezados/pies y, si quiere conservar bordes, activar “Gráficos de fondo”.
-- No incluye análisis semántico con IA ni comparación contra una oferta de trabajo (se acordó mantenerlo 100 % local y determinista).
+- El DOCX generado es un WordprocessingML mínimo y válido (probado con `unzip` y validación XML): texto con formato básico, sin estilos complejos ni historial de cambios.
 - No hay sincronización en la nube ni cuentas: el respaldo es el JSON.
 - El comparador usa coincidencia léxica sencilla (palabras sueltas, plurales y variantes de género); no interpreta sinónimos ni contexto.
-- El puntaje es una guía, no una garantía de pasar un ATS específico.
+- El puntaje es una guía, no una garantía de pasar un ATS específico: cada empresa configura el suyo.

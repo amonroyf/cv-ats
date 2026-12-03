@@ -580,6 +580,14 @@ export class EditorComponent {
     this.exporter.downloadHtml(this.cv());
   }
 
+  downloadDocx(): void {
+    this.exporter.downloadDocx(this.cv());
+  }
+
+  downloadTxt(): void {
+    this.exporter.downloadTxt(this.cv());
+  }
+
   downloadJson(): void {
     this.exporter.downloadJson(this.cv());
   }
