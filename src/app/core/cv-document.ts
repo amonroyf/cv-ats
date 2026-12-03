@@ -126,18 +126,19 @@ function renderSkills(cv: CvData): string {
 }
 
 function renderEducation(cv: CvData): string {
+  const lang = cv.language;
   const entries = cv.education.filter(
     (entry) => entry.degree.trim() || entry.institution.trim(),
   );
   return entries
     .map((entry) => {
-      const dates = formatRange(entry.startDate, entry.endDate, false, cv.language);
-      const meta = [entry.institution.trim(), dates, entry.location.trim()]
+      const dates = formatRange(entry.startDate, entry.endDate, false, lang);
+      const line2 = [entry.institution.trim(), dates, entry.location.trim()]
         .filter(Boolean)
         .join(' | ');
       return `<article>
-${entry.degree.trim() ? `<p><strong>${escapeHtml(entry.degree.trim())}</strong></p>` : ''}
-${meta ? `<p>${escapeHtml(meta)}</p>` : ''}
+${entry.degree.trim() ? `<p><strong>${escapeHtml(UI_TEXT.title[lang])}: ${escapeHtml(entry.degree.trim())}</strong></p>` : ''}
+${line2 ? `<p>${escapeHtml(UI_TEXT.institutionDates[lang])}: ${escapeHtml(line2)}</p>` : ''}
 ${entry.details.trim() ? `<p>${escapeHtml(entry.details.trim())}</p>` : ''}
 </article>`;
     })

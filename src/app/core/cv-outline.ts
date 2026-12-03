@@ -69,14 +69,18 @@ function renderSection(cv: CvData, key: SectionKey, blocks: OutlineBlock[]): voi
     case 'education':
       for (const entry of cv.education) {
         if (!entry.degree.trim() && !entry.institution.trim()) continue;
-        push(blocks, 'entry', entry.degree);
-        push(
-          blocks,
-          'meta',
-          [entry.institution.trim(), dateRange(cv, entry.startDate, entry.endDate), entry.location.trim()]
-            .filter(Boolean)
-            .join(' · '),
-        );
+        // Dos líneas por estudio para facilitar la lectura (ATS + humano).
+        if (entry.degree.trim()) {
+          push(blocks, 'entry', `${UI_TEXT.title[cv.language]}: ${entry.degree.trim()}`);
+        }
+        const line2 = [
+          entry.institution.trim(),
+          dateRange(cv, entry.startDate, entry.endDate),
+          entry.location.trim(),
+        ].filter(Boolean);
+        if (line2.length) {
+          push(blocks, 'meta', `${UI_TEXT.institutionDates[cv.language]}: ${line2.join(' | ')}`);
+        }
         push(blocks, 'paragraph', entry.details);
       }
       break;
@@ -182,7 +186,7 @@ export function buildCvOutline(cv: CvData): OutlineBlock[] {
   addContact(UI_TEXT.linkedin[lang], cv.header.linkedin);
   addContact(UI_TEXT.github[lang], cv.header.github);
   addContact(UI_TEXT.website[lang], cv.header.website);
-  if (contacts.length) push(blocks, 'contact', contacts.join(' · '));
+  if (contacts.length) push(blocks, 'contact', contacts.join(' | '));
 
   for (const key of cv.sectionOrder) {
     if (cv.hiddenSections.includes(key)) continue;

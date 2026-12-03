@@ -150,6 +150,7 @@ Guías consultadas (MIT, Virginia Tech, University at Buffalo, Roche, Indeed, gu
 - Fuente estándar (Arial/Helvetica) de 10 a 12 pt y texto seleccionable en el PDF.
 - Datos de contacto en el cuerpo del documento, nunca en encabezados o pies de página.
 - Encabezados de sección reconocibles y fechas “Mes Año-Mes Año” sin espacios alrededor del guion.
+- Datos de contacto separados con `|` (una o dos líneas); **Educación en dos líneas** por estudio (`Título:` + `Institución y fechas: institución | Mes Año-Mes Año`).
 - Experiencia en orden cronológico inverso (lo más reciente primero).
 - Siglas explicadas entre paréntesis la primera vez que aparecen.
 - Énfasis en verbos de acción y resultados cuantificados.

@@ -39,6 +39,9 @@ export const UI_TEXT = {
     es: 'Referencias disponibles a solicitud.',
     en: 'References available upon request.',
   },
+  // Estructura de Educación en dos líneas (guía de legibilidad ATS).
+  title: { es: 'Título', en: 'Title' },
+  institutionDates: { es: 'Institución y fechas', en: 'Institution and dates' },
 };
 
 export const MONTHS: Record<CvLanguage, string[]> = {
