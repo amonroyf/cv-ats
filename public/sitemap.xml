@@ -6,11 +6,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://mihojadevidahoy.web.app/editor</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://mihojadevidahoy.web.app/guia/hoja-de-vida-ats</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
