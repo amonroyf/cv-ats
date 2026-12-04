@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mihojadevidahoy.web.app/sitemap.xml

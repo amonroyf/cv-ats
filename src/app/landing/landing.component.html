@@ -1,12 +1,13 @@
 <div class="page">
   <header class="site-header">
-    <a routerLink="/" class="brand" aria-label="ATS CV Studio, inicio">
+    <a routerLink="/" class="brand" aria-label="Hoja de Vida ATS, inicio">
       <span class="brand-mark">CV</span>
-      <span>ATS CV Studio</span>
+      <span>Hoja de Vida ATS</span>
     </a>
     <nav aria-label="Navegación principal">
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#ats">Qué revisa</a>
+      <a routerLink="/guia/hoja-de-vida-ats">Guía ATS</a>
       <a href="#privacidad">Privacidad</a>
       <button type="button" class="btn btn-small" (click)="start()">Crear mi CV</button>
     </nav>
@@ -17,8 +18,9 @@
       <p class="eyebrow">Gratis · Sin registro · Tus datos no salen de tu navegador</p>
       <h1>Tu hoja de vida,<br />lista para los filtros ATS.</h1>
       <p class="lede">
-        Completa un formulario guiado y obtén un CV de una sola columna, con estructura
-        clara y puntaje ATS en vivo. Descárgalo en PDF, HTML o JSON cuando esté listo.
+        Completa un formulario guiado y obtén una <strong>hoja de vida de una sola columna</strong>,
+        con estructura clara y puntaje ATS en vivo. Pensada para postular en Chile y
+        Latinoamérica: descárgala en PDF, HTML o JSON cuando esté lista.
       </p>
       <div class="hero-actions">
         <button type="button" class="btn btn-primary" (click)="start()">Crear mi CV</button>
@@ -105,6 +107,70 @@
       </div>
     </section>
 
+    <section id="preguntas" class="band faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+      <dl>
+        <dt>¿Qué es un ATS?</dt>
+        <dd>
+          Es el software con el que las empresas reciben y filtran hojas de vida. Antes de
+          que un reclutador lea tu archivo, el sistema intenta extraer tus datos: nombre,
+          cargos, fechas, estudios y habilidades. Si el formato no se puede leer, tu
+          experiencia queda invisible.
+        </dd>
+        <dt>¿La herramienta es gratis?</dt>
+        <dd>
+          Sí. No hay cuentas, planes ni versión de pago: el editor, el puntaje ATS y las
+          exportaciones están disponibles sin registro.
+        </dd>
+        <dt>¿Mis datos se suben a algún servidor?</dt>
+        <dd>
+          No. Todo ocurre dentro de tu navegador y los borradores se guardan en el
+          almacenamiento local del equipo. Nada de lo que escribes viaja por la red.
+        </dd>
+        <dt>¿Sirve para postular en Chile?</dt>
+        <dd>
+          Sí. La estructura sigue lo que revisan los portales de empleo locales: una
+          columna, fechas en formato mes/año, cargos estándar y un PDF liviano con texto
+          seleccionable que se puede subir sin problemas.
+        </dd>
+        <dt>¿Puedo adaptar mi hoja de vida a una oferta específica?</dt>
+        <dd>
+          Sí. Pega la descripción del cargo en el editor y verás las palabras clave que
+          faltan en tu documento, separadas por sección, para ajustar el perfil y las
+          viñetas sin reescribir todo.
+        </dd>
+        <dt>¿Qué pasa si borro los datos del navegador?</dt>
+        <dd>
+          Los borradores se pierden. Exporta el JSON para tener un respaldo o para moverlo
+          a otro equipo, y vuelve a importarlo cuando lo necesites.
+        </dd>
+        <dt>¿Cómo sé que el archivo quedó bien?</dt>
+        <dd>
+          En la pestaña «Texto ATS» ves exactamente el texto que leerá la máquina, en orden
+          de lectura, con avisos de secciones vacías, fechas incompletas y viñetas demasiado
+          largas.
+        </dd>
+      </dl>
+    </section>
+
+    <section class="band guides" aria-labelledby="guias-title">
+      <h2 id="guias-title">Guías para escribirla bien</h2>
+      <ul class="guide-list">
+        <li>
+          <a routerLink="/guia/hoja-de-vida-ats">
+            <strong>Cómo hacer una hoja de vida que pase los filtros ATS</strong>
+            <span>Formato, estructura, fechas y logros con números. Checklist incluido.</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/guia/palabras-clave-ats">
+            <strong>Palabras clave: adapta tu CV a cada oferta</strong>
+            <span>Qué copiar del aviso, dónde ponerlo y qué evitar.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
     <section class="cta">
       <h2>Empieza con tu próxima oportunidad.</h2>
       <button type="button" class="btn btn-primary" (click)="start()">Crear mi CV</button>
@@ -112,7 +178,11 @@
   </main>
 
   <footer class="site-footer">
-    <span>ATS CV Studio</span>
-    <span>Hecho con HTML, CSS y Angular. Sin cookies ni rastreo.</span>
+    <span>Hoja de Vida ATS</span>
+    <span>
+      <a routerLink="/guia/hoja-de-vida-ats">Guía de formato</a> ·
+      <a routerLink="/guia/palabras-clave-ats">Palabras clave</a> ·
+      Hecho con HTML, CSS y Angular. Sin cookies ni rastreo.
+    </span>
   </footer>
 </div>

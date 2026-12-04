@@ -21,6 +21,7 @@ Funciona **sin backend ni registro**: los borradores se guardan en el `localStor
 - **Puntaje ATS 0–100** con checklist detallado y consejos accionables (35 % formato, 35 % contenido, 20 % calidad, 10 % optimización).
 - **Comparador de vacante**: pega la descripción del puesto y resalta palabras clave presentes y faltantes en el CV. 100 % local, sin IA ni llamadas externas.
 - **Texto para ATS**: pestaña con el CV en texto plano, en orden de lectura y copiable, más avisos de secciones vacías, viñetas de más de dos líneas y fechas incompletas.
+- **Portada y guías indexables**: prerender estático (`@angular/ssr`) de la portada y de dos guías (formato ATS y palabras clave), con `robots.txt`, `sitemap.xml`, canonical, Open Graph e imagen social.
 - **Deshacer/Rehacer** con botones y atajos `Ctrl+Z` / `Ctrl+Shift+Z` (20 pasos, solo durante la sesión).
 - **Varios borradores** con autoguardado, renombrar, duplicar y eliminar.
 - **Exportación**:

@@ -1,0 +1,69 @@
+<div class="page">
+  <header class="site-header">
+    <a routerLink="/" class="brand" aria-label="Hoja de Vida ATS, inicio">
+      <span class="brand-mark">CV</span>
+      <span>Hoja de Vida ATS</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a routerLink="/">Inicio</a>
+      <a routerLink="/editor">Editor</a>
+    </nav>
+  </header>
+
+  @if (guide; as g) {
+    <main>
+      <p class="eyebrow">{{ g.eyebrow }}</p>
+      <h1>{{ g.title }}</h1>
+      <p class="lede">{{ g.lede }}</p>
+
+      @for (section of g.sections; track section.heading) {
+        <section class="block">
+          <h2>{{ section.heading }}</h2>
+          @for (paragraph of section.paragraphs; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          @if (section.bullets; as bullets) {
+            <ul>
+              @for (item of bullets; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+          @if (section.after; as after) {
+            <p>{{ after }}</p>
+          }
+        </section>
+      }
+
+      <aside class="cta">
+        <h2>Escríbela directo en el editor</h2>
+        <p>
+          Completa tus datos, revisa el puntaje ATS y descarga el PDF con texto seleccionable.
+          Sin cuentas ni registro: los borradores quedan en este navegador.
+        </p>
+        <a routerLink="/editor" class="btn">Abrir el editor</a>
+      </aside>
+
+      <nav class="related" aria-label="Otras guías">
+        <h2>Sigue leyendo</h2>
+        <ul>
+          @for (other of others; track other.slug) {
+            <li>
+              <a [routerLink]="['/guia', other.slug]">{{ other.title }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </main>
+  } @else {
+    <main>
+      <h1>Guía no encontrada</h1>
+      <p class="lede">La guía que buscas no existe. <a routerLink="/">Vuelve al inicio</a>.</p>
+    </main>
+  }
+
+  <footer class="site-footer">
+    <a routerLink="/">{{ 'Hoja de Vida ATS' }}</a>
+    <span>Hecho con HTML, CSS y Angular. Sin cookies ni rastreo.</span>
+  </footer>
+</div>

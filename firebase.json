@@ -2,11 +2,12 @@
   "hosting": {
     "site": "mihojadevidahoy",
     "public": "dist/cv-ats/browser",
+    "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "rewrites": [{ "source": "**", "destination": "/index.csr.html" }],
     "headers": [
       {
-        "source": "**/*.@(js|css|svg|ico)",
+        "source": "**/*.@(js|css|svg|ico|png)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
       }
     ]

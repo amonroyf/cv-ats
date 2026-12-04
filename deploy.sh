@@ -34,6 +34,18 @@ if [[ ! -f "$DIR/dist/cv-ats/browser/index.html" ]]; then
   exit 1
 fi
 
+# Las guías se prerenderizan como guia/<slug>/index.html. Firebase Hosting redirige
+# con 301 de /guia/<slug> a /guia/<slug>/; para que la URL servida coincida con el
+# canonical, se publican como guia/<slug>.html (cleanUrls quita la extensión).
+if [[ -d "$DIR/dist/cv-ats/browser/guia" ]]; then
+  find "$DIR/dist/cv-ats/browser/guia" -mindepth 2 -maxdepth 2 -name index.html | while read -r file; do
+    target="${file%/index.html}.html"
+    mv "$file" "$target"
+    rmdir "$(dirname "$file")"
+  done
+  echo "== Guías aplanadas a guia/<slug>.html"
+fi
+
 echo "== Firebase Hosting: $SITE =="
 export TOKEN="$(gcloud auth print-access-token)"
 SITE="$SITE" node "$DIR/scripts/deploy-hosting.mjs"
