@@ -68,27 +68,26 @@ describe('AtsService', () => {
   it('extracts missing keywords from a pasted job description', () => {
     const cv = createSampleCv();
     const description =
-      'Buscamos una persona con experiencia en Java, Spring Boot, PostgreSQL y React. ' +
+      'Buscamos una persona con experiencia en urgencias, curaciones y quimioterapia. ' +
       'Requisitos: trabajo en equipo y buenas habilidades de comunicación.';
     const match = service.compareJob(cv, description);
 
     expect(match).not.toBeNull();
-    expect(match!.keywords).toContain('java');
-    expect(match!.keywords).toContain('spring');
-    expect(match!.keywords).toContain('postgresql');
-    expect(match!.keywords).toContain('react');
+    expect(match!.keywords).toContain('urgencias');
+    expect(match!.keywords).toContain('curaciones');
+    expect(match!.keywords).toContain('quimioterapia');
     expect(match!.keywords).not.toContain('experiencia');
     expect(match!.keywords).not.toContain('equipo');
-    expect(match!.matched).toContain('java');
-    expect(match!.missing).toContain('react');
+    expect(match!.matched).toContain('urgencias');
+    expect(match!.missing).toContain('quimioterapia');
     expect(match!.coverage).toBeGreaterThan(0);
     expect(match!.coverage).toBeLessThan(100);
   });
 
   it('matches gender variants of the same keyword', () => {
     const cv = createSampleCv();
-    const match = service.compareJob(cv, 'Buscamos desarrollador senior.');
-    expect(match!.matched).toContain('desarrollador');
+    const match = service.compareJob(cv, 'Buscamos un supervisor de turnos.');
+    expect(match!.matched).toContain('supervisor');
   });
 
   it('returns no match for an empty job description', () => {
@@ -130,7 +129,6 @@ describe('AtsService', () => {
   it('detects job-title keywords repeated outside the headline', () => {
     const cv = createSampleCv();
     cv.header.role = 'Ingeniera de Datos';
-    cv.summary = cv.summary.replace('Desarrolladora Full Stack Senior', 'Profesional');
     const report = service.analyze(cv);
     const keywords = report.checks.find((check) => check.id === 'opt-role-keywords');
     expect(keywords?.status).not.toBe('pass');

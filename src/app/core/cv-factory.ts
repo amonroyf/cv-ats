@@ -43,134 +43,158 @@ export function createEmptyCv(docName = 'Mi CV'): CvData {
   };
 }
 
-export function createSampleCv(docName = 'CV de ejemplo'): CvData {
+// Nombre del borrador de ejemplo. Incluye el rubro para que un borrador viejo
+// guardado en el navegador no se confunda con la muestra actual.
+export const SAMPLE_DOC_NAME = 'CV de ejemplo — Técnica en Enfermería';
+
+export function createSampleCv(docName = SAMPLE_DOC_NAME): CvData {
   const cv = createEmptyCv(docName);
   cv.header = {
-    fullName: 'María Fernanda Ríos',
-    role: 'Desarrolladora Full Stack Senior',
-    location: 'Bogotá, Colombia',
-    phone: '+57 300 123 4567',
-    email: 'maria.rios@example.com',
-    linkedin: 'linkedin.com/in/maria-rios',
-    github: 'github.com/mariarios',
+    fullName: 'Camila Andrea Fuentes Soto',
+    role: 'Técnica en Enfermería — Supervisora de turnos',
+    location: 'Santiago, Chile',
+    phone: '+56 9 6543 2108',
+    email: 'camila.fuentes@example.com',
+    linkedin: 'linkedin.com/in/camila-fuentes-tens',
+    github: '',
     website: '',
   };
   cv.summary =
-    'Desarrolladora Full Stack Senior con más de 6 años de experiencia diseñando y construyendo aplicaciones empresariales con Java, Spring Boot y Angular. Especializada en APIs REST, microservicios y bases de datos PostgreSQL, con experiencia en Google Cloud Platform, automatización de despliegues y observabilidad. Historial comprobado en la reducción de tiempos de procesamiento, la automatización de tareas manuales y el liderazgo técnico de equipos distribuidos.';
+    'Técnica en Enfermería con 6 años de experiencia en urgencias y hospitalización de pacientes adultos, con especialidad en control de signos vitales, administración de medicamentos, curaciones avanzadas y registro clínico electrónico. Historial comprobado en la reducción de errores de medicación, la estandarización de protocolos de curaciones y el acompañamiento a pacientes y familias durante el proceso de alta.';
   cv.experience = [
     {
       id: uid(),
-      role: 'Líder Técnica Full Stack',
-      company: 'Banco Andino',
-      location: 'Bogotá, Colombia',
-      startDate: '2023-02',
+      role: 'Técnica en Enfermería — Supervisora de turnos',
+      company: 'Hospital Metropolitano Sur',
+      location: 'Santiago, Chile',
+      startDate: '2022-03',
       endDate: '',
       current: true,
       bullets: [
-        'Lideré la modernización de la originación de créditos con Java 17, Spring Boot y GCP Workflows, reduciendo el tiempo de procesamiento en 42%.',
-        'Diseñé 8 microservicios en Go y Java que procesan más de 120.000 solicitudes mensuales con una disponibilidad de 99,95%.',
-        'Implementé pruebas unitarias y de integración que disminuyeron los defectos en producción en 35% durante el primer semestre.',
-        'Automaticé la validación de consistencia de datos en PostgreSQL, eliminando 20 horas mensuales de revisión manual.',
-        'Coordiné a 5 desarrolladores, definiendo estándares de código, revisiones entre pares y documentación técnica.',
-        'Instrumenté telemetría de negocio en Cloud Logging para auditar cada etapa del flujo de originación.',
+        'Supervisé el triage de más de 90 pacientes diarios en urgencias, priorizando los casos críticos y reduciendo la espera inicial en 18 minutos.',
+        'Administré medicamentos y tratamientos indicados por el equipo médico, con registro inmediato en ficha electrónica y cero eventos adversos en 2024.',
+        'Capacité a 12 técnicos nuevos en protocolos de asepsia, curaciones y manejo de residuos clínicos, con el 100% del grupo aprobado.',
+        'Coordiné la derivación de pacientes a unidades de mayor complejidad, agilizando el traslado en 25% y reduciendo los reingresos a observación.',
       ],
     },
     {
       id: uid(),
-      role: 'Desarrolladora Full Stack',
-      company: 'Sinteg',
-      location: 'Bogotá, Colombia',
-      startDate: '2021-07',
-      endDate: '2023-01',
+      role: 'Técnica en Enfermería — Hospitalización',
+      company: 'Clínica Los Aromos',
+      location: 'Santiago, Chile',
+      startDate: '2020-01',
+      endDate: '2022-02',
       current: false,
       bullets: [
-        'Desarrollé módulos de nómina con C#/.NET y Angular, atendiendo a más de 3.000 usuarios activos.',
-        'Integré APIs REST y OData con sistemas contables, reduciendo el tiempo de conciliación en 25%.',
-        'Corregí más de 150 defectos mediante análisis de causa raíz y validación de datos en SQL.',
-        'Escribí pruebas unitarias con xUnit y Moq, elevando la cobertura del módulo de cálculo a 80%.',
+        'Mantuve el control de signos vitales y balance hídrico de 20 pacientes por turno, detectando a tiempo 9 deterioros que requirieron atención médica inmediata.',
+        'Implementé un protocolo de curaciones y manejo de catéteres que disminuyó las infecciones asociadas a la atención en 30% durante 2021.',
+        'Documenté la evolución de cada paciente en un formato único de cambio de turno, reduciendo los errores de traspaso de información en 40%.',
+        'Acompañé a 35 familias durante el proceso de alta, explicando cuidados en casa, señales de alerta y controles posteriores.',
       ],
     },
     {
       id: uid(),
-      role: 'Desarrolladora Backend Junior',
-      company: 'DataSoluciones',
-      location: 'Remoto',
-      startDate: '2019-01',
-      endDate: '2021-06',
+      role: 'Técnica en Enfermería — Atención primaria',
+      company: 'CESFAM Plaza Norte',
+      location: 'Santiago, Chile',
+      startDate: '2019-02',
+      endDate: '2019-12',
       current: false,
       bullets: [
-        'Construí servicios REST en Java y Spring Boot para clientes del sector financiero.',
-        'Optimicé consultas SQL y reduje el tiempo de generación de reportes de 12 a 3 minutos.',
-        'Documenté 15 endpoints y automaticé pruebas de humo con Postman.',
+        'Ejecuté el control de pacientes crónicos del programa cardiovascular, completando 240 controles en el año y mejorando la adherencia al tratamiento en 22%.',
+        'Verifiqué la entrega de medicamentos en farmacia comunitaria, corrigiendo 15 inconsistencias de stock antes del cierre mensual.',
+        'Guié a 60 usuarios en la toma de exámenes y trámites de derivación, reduciendo las citas perdidas en 30%.',
+        'Generé material educativo para 3 talleres comunitarios de alimentación y autocuidado, con 80 participantes en total.',
       ],
     },
   ];
   cv.skills = [
-    { id: uid(), category: 'Backend', items: ['Java', 'Spring Boot', 'Go', 'C#/.NET'] },
-    { id: uid(), category: 'Frontend', items: ['Angular', 'TypeScript', 'HTML', 'CSS'] },
-    { id: uid(), category: 'Bases de datos', items: ['PostgreSQL', 'SQL Server', 'Oracle'] },
     {
       id: uid(),
-      category: 'Cloud y DevOps',
-      items: ['Google Cloud Platform', 'GCP Workflows', 'Cloud Logging', 'Docker', 'GitHub Actions'],
+      category: 'Cuidado de pacientes',
+      items: [
+        'Control de signos vitales',
+        'Administración de medicamentos',
+        'Curaciones avanzadas',
+        'Manejo de catéteres',
+        'Movilización y cambios de posición',
+      ],
     },
     {
       id: uid(),
-      category: 'Calidad',
-      items: ['Pruebas unitarias', 'JUnit', 'xUnit', 'Moq', 'Análisis de causa raíz'],
+      category: 'Urgencias',
+      items: ['Triage', 'Reanimación cardiopulmonar (RCP)', 'Manejo de vía aérea', 'Monitorización de pacientes críticos'],
     },
-    { id: uid(), category: 'Herramientas', items: ['Git', 'Jira', 'Postman', 'Kiwi TCMS'] },
+    {
+      id: uid(),
+      category: 'Registro clínico',
+      items: ['Ficha clínica electrónica', 'Balance hídrico', 'Registro de enfermería', 'Trazabilidad de muestras'],
+    },
+    {
+      id: uid(),
+      category: 'Prevención de infecciones',
+      items: [
+        'Asepsia y antisepsia',
+        'Manejo de residuos clínicos',
+        'Lavado de manos clínico',
+        'Elementos de protección personal',
+      ],
+    },
+    {
+      id: uid(),
+      category: 'Habilidades transversales',
+      items: ['Atención humanizada', 'Educación al paciente', 'Trabajo en turnos', 'Excel básico'],
+    },
   ];
   cv.education = [
     {
       id: uid(),
-      degree: 'Especialización en Ingeniería de Software',
-      institution: 'Universidad Distrital Francisco José de Caldas',
-      location: 'Bogotá, Colombia',
-      startDate: '2023-01',
-      endDate: '2024-12',
+      degree: 'Técnico en Enfermería de Nivel Superior',
+      institution: 'Centro de Formación Técnica Los Andes',
+      location: 'Santiago, Chile',
+      startDate: '2017-03',
+      endDate: '2019-12',
       details: '',
     },
     {
       id: uid(),
-      degree: 'Ingeniería de Sistemas',
-      institution: 'Universidad de Cundinamarca',
-      location: 'Cundinamarca, Colombia',
-      startDate: '2015-01',
-      endDate: '2020-12',
+      degree: 'Licencia de Educación Media',
+      institution: 'Liceo Bicentenario de Ñuñoa',
+      location: 'Santiago, Chile',
+      startDate: '2013-03',
+      endDate: '2016-12',
       details: '',
     },
   ];
   cv.projects = [
     {
       id: uid(),
-      name: 'Portal de originación de créditos',
+      name: 'Taller de autocuidado para pacientes con diabetes',
       description:
-        'Plataforma de microservicios que automatiza la evaluación y el desembolso de créditos, con trazabilidad por etapa y reintentos automáticos.',
-      stack: 'Go, Java, GCP Workflows, PostgreSQL',
-      link: 'github.com/mariarios/originacion',
-    },
-    {
-      id: uid(),
-      name: 'Observabilidad de flujos financieros',
-      description:
-        'Tablero de telemetría de negocio sobre Cloud Logging para detectar cuellos de botella y errores en procesos críticos.',
-      stack: 'Python, BigQuery, Cloud Logging',
+        'Programa de 6 sesiones para enseñar control de glicemia, cuidado de los pies y alimentación, con material impreso en lectura fácil.',
+      stack: 'Educación al paciente, material didáctico, trabajo con familias',
       link: '',
     },
   ];
   cv.certifications = [
     {
       id: uid(),
-      name: 'Professional Cloud Developer',
-      issuer: 'Google Cloud',
+      name: 'Reanimación cardiopulmonar básica (RCP)',
+      issuer: 'American Heart Association',
       year: '2024',
       link: '',
     },
     {
       id: uid(),
-      name: 'Scrum Master Certified',
-      issuer: 'Scrum Alliance',
+      name: 'Manejo de residuos de establecimientos de atención de salud',
+      issuer: 'Seremi de Salud',
+      year: '2023',
+      link: '',
+    },
+    {
+      id: uid(),
+      name: 'Triage y atención inicial del paciente crítico',
+      issuer: 'Universidad de Chile',
       year: '2022',
       link: '',
     },
@@ -178,33 +202,33 @@ export function createSampleCv(docName = 'CV de ejemplo'): CvData {
   cv.achievements = [
     {
       id: uid(),
-      title: "Ponente en DevFest Bogotá 2024: 'Orquestación de flujos con GCP Workflows'",
-      detail: 'Presentación sobre patrones de orquestación y observabilidad para equipos de plataforma.',
+      title: 'Reconocimiento por cero eventos adversos de medicación durante 2024',
+      detail: 'Otorgado por la Dirección de Enfermería del Hospital Metropolitano Sur.',
       year: '2024',
     },
     {
       id: uid(),
-      title: 'Reconocimiento interno por reducción de 40% en incidentes críticos',
-      detail: 'Otorgado por el área de Operaciones del Banco Andino.',
+      title: 'Expositora en la jornada de buenas prácticas de enfermería',
+      detail: 'Presentación del protocolo de curaciones avanzadas en atención primaria.',
       year: '2023',
     },
   ];
   cv.volunteering = [
     {
       id: uid(),
-      role: 'Mentora de mujeres en tecnología',
-      organization: 'Colombia Tech',
-      startDate: '2022-03',
+      role: 'Voluntaria en operativos de salud rural',
+      organization: 'Cruz Roja Chilena — Filial Ñuñoa',
+      startDate: '2021-01',
       endDate: '',
       bullets: [
-        'Acompañé a 12 mujeres en su transición a desarrollo de software durante 4 cohortes.',
-        'Diseñé un plan de estudio de 12 semanas enfocado en fundamentos de programación y entrevistas técnicas.',
+        'Realicé curaciones y control de signos vitales a 150 personas en operativos rurales de la Región de Valparaíso.',
+        'Capacité a vecinos en primeros auxilios básicos y reconocimiento de signos de alarma.',
       ],
     },
   ];
   cv.languages = [
     { id: uid(), name: 'Español', level: 'Nativo' },
-    { id: uid(), name: 'Inglés', level: 'B2 — lectura, escritura y conversación técnica' },
+    { id: uid(), name: 'Inglés', level: 'B1 — lectura técnica y conversación básica' },
   ];
   cv.references = [];
   cv.referencesOnRequest = true;

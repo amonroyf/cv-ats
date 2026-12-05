@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { SAMPLE_DOC_NAME } from '../core/cv-factory';
 import { CvStoreService } from '../core/cv-store.service';
 import { SITE_NAME, SITE_ORIGIN, SeoService } from '../core/seo.service';
 
@@ -48,7 +49,7 @@ export class LandingComponent {
   }
 
   openSample(): void {
-    const existing = this.store.drafts().find((draft) => draft.docName === 'CV de ejemplo');
+    const existing = this.store.drafts().find((draft) => draft.docName === SAMPLE_DOC_NAME);
     if (existing) {
       this.store.loadDraft(existing.id);
     } else {

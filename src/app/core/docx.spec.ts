@@ -27,9 +27,9 @@ describe('docx', () => {
   it('renders the CV name, section headings and bullets as WordprocessingML', () => {
     const xml = buildDocumentXml(createSampleCv());
     expect(xml).toContain('<w:document');
-    expect(xml).toContain('María Fernanda Ríos');
+    expect(xml).toContain('Camila Andrea Fuentes Soto');
     expect(xml).toContain('EXPERIENCIA LABORAL');
-    expect(xml).toContain('• Lideré la modernización');
+    expect(xml).toContain('• Supervisé el triage');
     expect(xml).toContain('<w:pgSz w:w="11906" w:h="16838"/>');
   });
 

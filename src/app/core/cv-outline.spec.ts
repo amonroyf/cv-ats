@@ -6,7 +6,7 @@ describe('cv-outline', () => {
     const text = buildCvText(createSampleCv());
     expect(text).toContain('Experiencia Laboral');
     expect(text).toContain('Perfil Profesional');
-    expect(text).toContain('- Lideré la modernización');
+    expect(text).toContain('- Supervisé el triage');
     expect(text).not.toContain('<');
     expect(text.endsWith('\n')).toBeTrue();
   });
