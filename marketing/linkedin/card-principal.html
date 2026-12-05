@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1080px; background: #fff; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111;
+    padding: 64px 64px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid #111; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 19px; }
+  .mark { width: 42px; height: 42px; border: 1px solid #111; display: grid; place-items: center; font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: 1.8px; color: #555; }
+  .body { display: grid; grid-template-columns: 1fr 500px; gap: 48px; align-items: center; flex: 1; }
+  h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 62px; line-height: 1.03; letter-spacing: -1.4px; margin-bottom: 25px; }
+  .lede { font-size: 22px; line-height: 1.45; color: #333; margin-bottom: 30px; }
+  ul { list-style: none; font-size: 19px; color: #222; display: grid; gap: 11px; }
+  li { padding-left: 22px; position: relative; }
+  li::before { content: "—"; position: absolute; left: 0; color: #111; }
+  .shot { border: 1px solid #111; padding: 8px; background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 22px; border-top: 1px solid #111; }
+  .foot span { font-size: 19px; color: #333; }
+  .url { font-family: Georgia, serif; font-size: 32px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><span class="mark">CV</span>Hoja de Vida ATS</div>
+    <div class="eyebrow">Gratis · Sin registro</div>
+  </div>
+  <div class="body">
+    <div>
+      <h1>Tu hoja de vida, lista para los filtros ATS.</h1>
+      <p class="lede">Editor gratuito: una columna, puntaje ATS en vivo y PDF con texto seleccionable.</p>
+      <ul>
+        <li>Puntaje 0–100 con qué corregir y por qué</li>
+        <li>Palabras clave que faltan según la oferta</li>
+        <li>Nada se sube a un servidor</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="app-ats-crop.png" alt="Pantalla del editor con puntaje ATS"></div>
+  </div>
+  <div class="foot">
+    <span>Hecho en Chile para postular en LatAm</span>
+    <span class="url">mihojadevidahoy.web.app</span>
+  </div>
+</body>
+</html>

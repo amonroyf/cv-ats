@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1080px; background: #fff; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111;
+    padding: 64px 64px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .eyebrow { font-size: 15px; text-transform: uppercase; letter-spacing: 2px; color: #555; padding-bottom: 22px; border-bottom: 1px solid #111; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 66px; line-height: 1.04; letter-spacing: -1.5px; margin: 34px 0 12px; }
+  .sub { font-size: 24px; color: #333; line-height: 1.4; }
+  .steps { margin-top: 34px; display: flex; flex-direction: column; gap: 0; }
+  .step { display: grid; grid-template-columns: 96px 1fr; gap: 26px; padding: 34px 0; border-top: 1px solid #d6d6d0; align-items: start; }
+  .step:last-child { border-bottom: 1px solid #d6d6d0; }
+  .n { font-family: Georgia, serif; font-size: 40px; color: #111; }
+  h2 { font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+  .step p { font-size: 21px; line-height: 1.42; color: #444; }
+  .foot { display: flex; align-items: baseline; justify-content: space-between; padding-top: 22px; border-top: 1px solid #111; }
+  .foot span { font-size: 19px; color: #333; text-transform: uppercase; letter-spacing: 1.4px; }
+  .url { font-family: Georgia, serif; font-size: 32px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="eyebrow">Hoja de Vida ATS · cómo funciona</div>
+    <h1>Tres pasos,<br>sin fricción.</h1>
+    <p class="sub">Entras, completas tus datos y sales con un PDF que el filtro puede leer.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">01</div>
+        <div><h2>Completa tus datos</h2><p>Formulario por secciones, con ejemplos de redacción. Ocultas lo que no aplica.</p></div>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <div><h2>Revisa el puntaje ATS</h2><p>Formato, contenido, calidad y optimización, con el motivo de cada corrección.</p></div>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <div><h2>Descarga y postula</h2><p>PDF A4 con texto seleccionable. También HTML y JSON para seguir editando.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Gratis · Sin registro · Sin datos en servidores</span>
+    <span class="url">mihojadevidahoy.web.app</span>
+  </div>
+</body>
+</html>
