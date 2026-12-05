@@ -178,6 +178,7 @@ a {
 .site-footer {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   margin-top: 56px;
   padding-top: 20px;
