@@ -87,8 +87,8 @@ export class AnalyticsService {
     } catch {
       // Almacenamiento bloqueado: el consentimiento sigue vigente en la sesión.
     }
-    this.track({ name: 'analytics_consent', params: { granted: value === 'granted' } });
     if (value === 'granted') this.load();
+    this.track({ name: 'analytics_consent', params: { granted: value === 'granted' } });
   }
 
   track(event: AnalyticsEvent): void {
