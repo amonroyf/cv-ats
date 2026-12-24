@@ -23,7 +23,7 @@ const ATS: Guide = {
   description:
     'Guía práctica para armar una hoja de vida legible por los filtros ATS: una columna, fechas claras y logros con números. Ejemplos y checklist para Chile.',
   lede:
-    'Antes de que un reclutador te vea, un programa intenta leer tu archivo. Esta guía explica qué revisa ese programa, qué formato nunca falla y cómo estructurar cada sección para que no se pierda información en el camino.',
+    'Antes de que un reclutador te vea, un programa intenta leer tu archivo. Esta guía explica qué revisa ese programa, qué formato evita las causas documentadas de fallo de parseo y cómo estructurar cada sección para que no se pierda información en el camino.',
   sections: [
     {
       heading: 'Qué es un ATS y qué hace con tu archivo',
@@ -34,9 +34,9 @@ const ATS: Guide = {
       ],
     },
     {
-      heading: 'El formato que nunca falla',
+      heading: 'El formato que evita las causas documentadas de fallo de parseo',
       paragraphs: [
-        'Estos puntos valen para casi todos los sistemas, desde los más antiguos hasta los que revisan las grandes empresas en Chile:',
+        'Estos puntos cubren las causas de fallo de parseo que documentan los propios fabricantes de ATS (Greenhouse, Workday, Personio) y las guías universitarias. Ningún formato garantiza el resultado en todos los sistemas, pero este elimina los riesgos conocidos:',
       ],
       bullets: [
         'Una sola columna. Dos columnas o barra lateral confunden el orden de lectura y suelen mezclar la sección de habilidades con la de experiencia.',
@@ -68,8 +68,8 @@ const ATS: Guide = {
     {
       heading: 'Fechas, cargos y empresas',
       paragraphs: [
-        'Las fechas son el dato que más se pierde. Escribe el mes y el año con el mismo formato en todo el documento: 03/2022 – 11/2024, o marzo 2022 – noviembre 2024. Mezclar «2022», «mar-22» y «marzo del 2022» complica el cálculo de años de experiencia.',
-        'El cargo va primero, la empresa después y la ciudad al final. Usa el nombre comercial que la gente reconoce, acompañado del rubro si no es conocido: «Analista de Datos · Retail Andino (retail), Santiago».',
+        'Las fechas son el dato que más se pierde. Escribe el mes y el año con el mismo formato en todo el documento: «Marzo 2022 - Noviembre 2024» (o «Actualidad» para el trabajo vigente). Mezclar «2022», «mar-22» y «marzo del 2022» complica el cálculo de años de experiencia.',
+        'La empresa va primero y el cargo después, separados por un guion; debajo van las fechas y la ciudad separadas por un punto medio. Usa el nombre comercial que la gente reconoce, acompañado del rubro si no es conocido: «Retail Andino (retail) — Analista de Datos».',
         'Para tu trabajo actual, indica «Actualidad» en la fecha de término. Escribir «presente», «hoy» o dejar el campo vacío suele leerse como un dato faltante.',
       ],
     },

@@ -1,11 +1,11 @@
 import { formatMonth, formatRange } from './cv-labels';
 
 describe('cv-labels', () => {
-  it('writes date ranges with a hyphen and no surrounding spaces', () => {
+  it('writes date ranges with a spaced hyphen consistently', () => {
     const range = formatRange('2024-01', '2025-06', false, 'es');
-    expect(range).toBe('Enero 2024-Junio 2025');
-    expect(range).not.toContain(' – ');
-    expect(range).not.toContain(' - ');
+    expect(range).toBe('Enero 2024 - Junio 2025');
+    expect(range).not.toContain('–');
+    expect(formatRange('2024-01', '2025-06', false, 'en')).toBe('January 2024 - June 2025');
   });
 
   it('uses the present tense label for current roles', () => {

@@ -89,12 +89,13 @@ function renderHeader(blocks: CvBlock[], language: CvLanguage): string {
   const items = contacts && contacts.t === 'contacts' ? contacts.items : [];
 
   const contactItems = items
-    .map(
-      (item) =>
-        `<li><strong>${escapeHtml(item.label)}:</strong> <a href="${escapeHtml(
-          item.href,
-        )}" target="_blank" rel="noopener">${escapeHtml(item.value)}</a></li>`,
-    )
+    .map((item) => {
+      const value = escapeHtml(item.value);
+      const linked = item.href
+        ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${value}</a>`
+        : value;
+      return `<li><strong>${escapeHtml(item.label)}:</strong> ${linked}</li>`;
+    })
     .join('');
 
   if (!title && !role && !contactItems) return '';
@@ -204,7 +205,7 @@ ${p('ul')}{padding-left:20px;}
   }
 
   const print = `
-@page { size: A4; margin: 18mm 16mm; }
+@page { size: A4; margin: 20mm; }
 @media print {
   ${self}{margin:0;padding:0;max-width:100%;font-size:calc(var(--cv-font-size,11pt) - 0.5pt);line-height:${s.lineHeight};}
   ${p('.cv-header')}{padding-bottom:${s.header.paddingBottomPx}px;margin-bottom:${s.article.cardGapPx}px;}

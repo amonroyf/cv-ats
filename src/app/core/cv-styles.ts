@@ -15,8 +15,9 @@ export const CV_STYLE = {
   sheet: {
     /** 794px = 210mm a 96 dpi (A4). */
     widthPx: 794,
-    paddingXPx: 60,
-    paddingYPx: 68,
+    /** 76px ≈ 20mm ≈ 0,8" a 96 dpi (57pt / 1140 twips en PDF y DOCX). */
+    paddingXPx: 76,
+    paddingYPx: 76,
   },
   /** line-height del documento. */
   lineHeight: 1.45,

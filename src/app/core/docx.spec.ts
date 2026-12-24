@@ -8,7 +8,7 @@ describe('docx', () => {
     expect(crc32(new Uint8Array(0))).toBe(0);
   });
 
-  it('produces a readable ZIP with the three required parts', () => {
+  it('produces a readable ZIP with the required parts including styles', () => {
     const zip = buildDocxCv(createSampleCv());
     // Firma ZIP local: PK\x03\x04
     expect(zip[0]).toBe(0x50);
@@ -20,8 +20,19 @@ describe('docx', () => {
     expect([...entries.keys()].sort()).toEqual([
       '[Content_Types].xml',
       '_rels/.rels',
+      'word/_rels/document.xml.rels',
       'word/document.xml',
+      'word/styles.xml',
     ]);
+    const decoder = new TextDecoder();
+    expect(decoder.decode(entries.get('word/styles.xml'))).toContain('w:styleId="Normal"');
+    expect(decoder.decode(entries.get('[Content_Types].xml'))).toContain('/word/styles.xml');
+    expect(decoder.decode(entries.get('word/_rels/document.xml.rels'))).toContain('styles.xml');
+  });
+
+  it('uses 20mm margins (1140 twips)', () => {
+    const xml = buildDocumentXml(createSampleCv());
+    expect(xml).toContain('<w:pgMar w:top="1140" w:right="1140" w:bottom="1140" w:left="1140"/>');
   });
 
   it('renders the CV name, section headings and bullets as WordprocessingML', () => {

@@ -14,6 +14,7 @@ import { CvStoreService } from '../core/cv-store.service';
 import { ExportService } from '../core/export.service';
 import { SECTION_LABELS } from '../core/cv-labels';
 import { createEmptyCv, uid } from '../core/cv-factory';
+import { unsupportedPdfChars } from '../core/pdf';
 import { moveItem } from '../core/list-utils';
 import {
   Achievement,
@@ -574,7 +575,18 @@ export class EditorComponent {
 
   // ---------- Exportación ----------
   downloadPdf(): void {
-    this.exporter.downloadPdf(this.cv());
+    const cv = this.cv();
+    const unsupported = unsupportedPdfChars(cv);
+    if (unsupported.length) {
+      const preview = unsupported.slice(0, 8).join(' ');
+      const more = unsupported.length > 8 ? '…' : '';
+      const proceed = confirm(
+        `El PDF usa codificación WinAnsi y no puede representar estos caracteres: ${preview}${more}. ` +
+          'Se descargarán como "?". ¿Deseas continuar?',
+      );
+      if (!proceed) return;
+    }
+    this.exporter.downloadPdf(cv);
   }
 
   downloadHtml(): void {

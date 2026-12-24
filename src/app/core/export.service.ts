@@ -55,7 +55,11 @@ export class ExportService {
   }
 
   fileName(cv: CvData): string {
-    const base = cv.header.fullName.trim() || cv.docName || 'cv';
+    // El nombre del borrador manda; "Mi CV" es el valor por defecto y no cuenta
+    // como nombre definido, así que en ese caso se usa el nombre completo del CV.
+    const docName = cv.docName.trim();
+    const customDocName = docName && docName !== 'Mi CV' ? docName : '';
+    const base = customDocName || cv.header.fullName.trim() || 'cv';
     return `cv-${slugify(base) || 'sin-nombre'}`;
   }
 

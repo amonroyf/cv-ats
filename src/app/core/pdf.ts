@@ -2,6 +2,7 @@ import { CvData } from '../models/cv.model';
 import { SECTION_LABELS } from './cv-labels';
 import { ArticleKind, ContactItem, CvBlock, Run, buildCvBlocks } from './cv-layout';
 import { CV_STYLE, pxToPt } from './cv-styles';
+import { buildCvOutline } from './cv-outline';
 
 /**
  * Generador de PDF nativo sin dependencias.
@@ -277,19 +278,33 @@ const WIN_ANSI_EXTRA: Record<string, number> = {
   '\u017e': 0x9e, '\u0178': 0x9f, '\u00a0': 0xa0, '\u00b7': 0xb7,
 };
 
+function winAnsiByte(ch: string): number | undefined {
+  const code = ch.codePointAt(0)!;
+  if (code === 9 || code === 10 || code === 13) return 32;
+  if (code < 32) return undefined;
+  if (code >= 32 && code <= 126) return code;
+  if (code >= 0xa0 && code <= 0xff) return code; // Latin-1 = WinAnsi aquí
+  return WIN_ANSI_EXTRA[ch] ?? WIN_ANSI_EXTRA[ch.toLowerCase()];
+}
+
 function toWinAnsiBytes(text: string): number[] {
   const out: number[] = [];
   for (const ch of text) {
-    const code = ch.codePointAt(0)!;
-    if (code === 9 || code === 10 || code === 13) { out.push(32); continue; }
-    if (code < 32) continue;
-    if (code >= 32 && code <= 126) { out.push(code); continue; }
-    if (code >= 0xa0 && code <= 0xff) { out.push(code); continue; } // Latin-1 = WinAnsi aquí
-    const extra = WIN_ANSI_EXTRA[ch] ?? WIN_ANSI_EXTRA[ch.toLowerCase()];
-    if (extra !== undefined) { out.push(extra); continue; }
-    out.push(63); // '?'
+    const byte = winAnsiByte(ch);
+    out.push(byte ?? 63); // '?' para caracteres fuera de WinAnsi
   }
   return out;
+}
+
+/** Caracteres visibles del CV que WinAnsi no puede representar (se volverían '?'). */
+export function unsupportedPdfChars(cv: CvData): string[] {
+  const found = new Set<string>();
+  for (const block of buildCvOutline(cv)) {
+    for (const ch of block.text) {
+      if (winAnsiByte(ch) === undefined) found.add(ch);
+    }
+  }
+  return [...found];
 }
 
 function hexOf(bytes: number[]): string {

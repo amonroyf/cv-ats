@@ -83,11 +83,20 @@ export function buildCvBlocks(cv: CvData, options: BuildOptions = {}): CvBlock[]
   );
 
   const contacts: ContactItem[] = [];
-  const addContact = (label: string, value: string, kind: 'email' | 'phone' | 'url') => {
+  const addContact = (
+    label: string,
+    value: string,
+    kind?: 'email' | 'phone' | 'url',
+  ) => {
     if (!value.trim()) return;
-    contacts.push({ label, value: value.trim(), href: contactHref(kind, value) });
+    contacts.push({
+      label,
+      value: value.trim(),
+      href: kind ? contactHref(kind, value) : '',
+    });
   };
-  addContact(UI_TEXT.location[lang], cv.header.location, 'url');
+  // La ubicación es texto, no una URL: evitar `https://Santiago, Chile`.
+  addContact(UI_TEXT.location[lang], cv.header.location);
   addContact(UI_TEXT.phone[lang], cv.header.phone, 'phone');
   addContact(UI_TEXT.email[lang], cv.header.email, 'email');
   addContact(UI_TEXT.linkedin[lang], cv.header.linkedin, 'url');

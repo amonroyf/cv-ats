@@ -1,6 +1,6 @@
 import { createSampleCv } from './cv-factory';
 import { buildCvBlocks } from './cv-layout';
-import { buildPdfCv } from './pdf';
+import { buildPdfCv, unsupportedPdfChars } from './pdf';
 
 function countRules(pdf: string): number {
   return (pdf.match(/ l S/g) ?? []).length;
@@ -100,5 +100,12 @@ describe('pdf', () => {
     const count = /\/Count (\d+)/.exec(pdf)?.[1];
     expect(Number(count)).toBeGreaterThanOrEqual(1);
     expect(pdf).toContain(`/Count ${count}`);
+  });
+
+  it('detects characters that WinAnsi cannot encode', () => {
+    expect(unsupportedPdfChars(createSampleCv())).toEqual([]);
+    const cv = createSampleCv();
+    cv.header.role = 'Engineer 🚀';
+    expect(unsupportedPdfChars(cv)).toEqual(['🚀']);
   });
 });

@@ -50,5 +50,13 @@ describe('cv-document', () => {
     expect(html).toContain('--cv-font-size:10.5pt');
     expect(html).toContain('Work Experience');
     expect(html).toContain('<!DOCTYPE html>');
+    expect(html).toContain('@page { size: A4; margin: 20mm; }');
+  });
+
+  it('renders location as plain text, not as a bogus URL', () => {
+    const body = renderCvBody(createSampleCv());
+    expect(body).toContain('<strong>Ubicación:</strong> Santiago, Chile');
+    expect(body).not.toContain('href="https://Santiago, Chile"');
+    expect(body).toContain('href="mailto:camila.fuentes@example.com"');
   });
 });
