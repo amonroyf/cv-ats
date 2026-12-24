@@ -62,7 +62,7 @@ const LEVEL_TITLE = {
           aria-label="Descripción de la oferta de trabajo"
           placeholder="Ej. Buscamos desarrollador con experiencia en Java, Spring Boot, Kubernetes y PostgreSQL…"
           [ngModel]="jobText()"
-          (ngModelChange)="jobTextChange.emit($event)"
+          (ngModelChange)="onJobText($event)"
         ></textarea>
 
         @if (jobMatch(); as match) {
@@ -141,6 +141,24 @@ export class AtsPanelComponent {
   readonly cv = input.required<CvData>();
   readonly jobText = input('');
   readonly jobTextChange = output<string>();
+  readonly jobCompared = output<'0-25' | '26-50' | '51-75' | '76-100'>();
+
+  private compareTimer?: ReturnType<typeof setTimeout>;
+
+  /** Emite un resumen agregado tras una pausa, sin exponer el texto de la oferta. */
+  onJobText(value: string): void {
+    this.jobTextChange.emit(value);
+    if (this.compareTimer) clearTimeout(this.compareTimer);
+    if (value.trim().length < 20) return;
+    this.compareTimer = setTimeout(() => {
+      const match = this.ats.compareJob(this.cv(), value);
+      if (!match?.keywords.length) return;
+      const coverage = match.coverage;
+      this.jobCompared.emit(
+        coverage <= 25 ? '0-25' : coverage <= 50 ? '26-50' : coverage <= 75 ? '51-75' : '76-100',
+      );
+    }, 800);
+  }
 
   readonly jobMatch = computed<JobMatch | null>(() => {
     const text = this.jobText();

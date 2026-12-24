@@ -2,13 +2,13 @@
 
 Aplicación web para crear una hoja de vida en formato compatible con sistemas **ATS** (Applicant Tracking System). Formulario guiado, vista previa A4 en vivo, puntaje ATS con recomendaciones, comparador de palabras clave contra la oferta y exportación a PDF, DOCX, TXT, HTML y JSON.
 
-Funciona **sin backend ni registro**: los borradores se guardan en el `localStorage` del navegador y nada se envía a un servidor.
+Funciona **sin backend ni registro**: los borradores se guardan en el `localStorage` del navegador y **el contenido del CV nunca se envía a un servidor**.
 
 ## Estado
 
 - Proyecto local en `/home/plurall/source/cv-ats`.
-- Pensado para probarse primero en local y publicarse después como sitio estático.
-- Sin cuentas, cookies, analítica ni llamadas a servicios externos.
+- Publicado como sitio estático en Firebase Hosting.
+- Sin cuentas. Analítica agregada opcional con Google Analytics 4, activa solo tras consentimiento explícito (ver «Analítica»).
 
 ## Funcionalidad
 
@@ -152,7 +152,15 @@ Las secciones ocultas no suman puntaje (el análisis solo considera lo que realm
   - `cv-ats:v1:cv:<id>` — contenido de cada CV.
 - Todo se guarda en el navegador. Si se limpian los datos del navegador, los borradores se pierden.
 - El JSON exportado permite respaldar o mover un CV a otro equipo mediante “Mis CVs → Importar JSON”.
-- No se envían datos personales a terceros.
+- No se envían datos personales ni contenido del CV a terceros.
+
+## Analítica (opcional)
+
+- Telemetría agregada y anónima con **Google Analytics 4** para medir tráfico y uso del editor (creación de CV, pestaña ATS, comparación de oferta y descargas por formato).
+- **Opt-in**: no se carga ningún script de GA4 hasta que el usuario pulsa «Aceptar» en el banner; la decisión se guarda en `cv-ats:v1:analytics-consent` y se puede cambiar borrando esa clave.
+- Nunca se envían nombres, correos, texto del CV, nombres de archivo ni descripciones de oferta: el tipado de `AnalyticsEvent` solo permite categorías y rangos.
+- Desactivada por completo en `localhost` y en builds de desarrollo; retención configurada en GA4 de 2 meses.
+- El ID de propiedad se configura en `src/app/core/analytics.config.ts`. Con el valor vacío, la app no realiza ninguna llamada externa. Ver guía de creación en `DEPLOY.md`.
 
 ## Decisiones de diseño ATS
 

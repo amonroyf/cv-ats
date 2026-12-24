@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AnalyticsService } from '../core/analytics.service';
 import { AtsService } from '../core/ats.service';
 import { CvStoreService } from '../core/cv-store.service';
 import { ExportService } from '../core/export.service';
@@ -50,6 +51,7 @@ export class EditorComponent {
   private readonly document = inject(DOCUMENT);
   private readonly ats = inject(AtsService);
   private readonly exporter = inject(ExportService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly tab = signal<Tab>('preview');
   readonly zoom = signal(0.85);
@@ -573,6 +575,20 @@ export class EditorComponent {
     this.document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ---------- Pestañas ----------
+  selectTab(tab: Tab): void {
+    this.tab.set(tab);
+    if (tab === 'ats') {
+      this.analytics.track({ name: 'ats_viewed', params: { range: this.report().level } });
+    } else if (tab === 'text') {
+      this.analytics.track({ name: 'ats_text_viewed' });
+    }
+  }
+
+  onJobCompared(coverage: '0-25' | '26-50' | '51-75' | '76-100'): void {
+    this.analytics.track({ name: 'job_compared', params: { coverage_range: coverage } });
+  }
+
   // ---------- Exportación ----------
   downloadPdf(): void {
     const cv = this.cv();
@@ -587,22 +603,27 @@ export class EditorComponent {
       if (!proceed) return;
     }
     this.exporter.downloadPdf(cv);
+    this.analytics.track({ name: 'cv_downloaded', params: { format: 'pdf' } });
   }
 
   downloadHtml(): void {
     this.exporter.downloadHtml(this.cv());
+    this.analytics.track({ name: 'cv_downloaded', params: { format: 'html' } });
   }
 
   downloadDocx(): void {
     this.exporter.downloadDocx(this.cv());
+    this.analytics.track({ name: 'cv_downloaded', params: { format: 'docx' } });
   }
 
   downloadTxt(): void {
     this.exporter.downloadTxt(this.cv());
+    this.analytics.track({ name: 'cv_downloaded', params: { format: 'txt' } });
   }
 
   downloadJson(): void {
     this.exporter.downloadJson(this.cv());
+    this.analytics.track({ name: 'cv_downloaded', params: { format: 'json' } });
   }
 
   // ---------- Borradores ----------
@@ -621,6 +642,7 @@ export class EditorComponent {
   newDraft(sample = false): void {
     this.store.newDraft(sample);
     this.draftsOpen.set(false);
+    this.analytics.track({ name: 'cv_created', params: { sample } });
   }
 
   duplicateDraft(id: string): void {

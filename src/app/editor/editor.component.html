@@ -950,7 +950,7 @@
           role="tab"
           [attr.aria-selected]="tab() === 'preview'"
           [class.active]="tab() === 'preview'"
-          (click)="tab.set('preview')"
+          (click)="selectTab('preview')"
         >
           Vista previa
         </button>
@@ -959,7 +959,7 @@
           role="tab"
           [attr.aria-selected]="tab() === 'ats'"
           [class.active]="tab() === 'ats'"
-          (click)="tab.set('ats')"
+          (click)="selectTab('ats')"
         >
           Análisis ATS
           <span
@@ -976,7 +976,7 @@
           role="tab"
           [attr.aria-selected]="tab() === 'text'"
           [class.active]="tab() === 'text'"
-          (click)="tab.set('text')"
+          (click)="selectTab('text')"
         >
           Texto ATS
         </button>
@@ -1004,6 +1004,7 @@
             [cv]="cv()"
             [jobText]="jobDescription()"
             (jobTextChange)="jobDescription.set($event)"
+            (jobCompared)="onJobCompared($event)"
           />
         </div>
       } @else {

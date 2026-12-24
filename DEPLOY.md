@@ -154,6 +154,51 @@ de Firebase Hosting.
   el canal `live`, o publicar de nuevo con `./deploy.sh no-build` desde el
   commit anterior.
 
+---
+
+## 8. Analítica de uso con Google Analytics 4 (opcional)
+
+La app incluye **analítica agregada anónima** (product analytics) con GA4. Está
+desactivada por defecto: mientras `GA4_MEASUREMENT_ID` esté vacío no se carga
+ningún script externo.
+
+### Crear la propiedad GA4
+
+1. Abre <https://analytics.google.com/> e inicia sesión con tu cuenta de Google.
+2. **Administrar → Crear propiedad** → nombre `Hoja de Vida ATS`, zona horaria
+   (Santiago de Chile) y moneda `CLP`.
+3. En la nueva propiedad: **Flujos de datos → Añadir flujo → Web**, ingresa
+   `https://mihojadevidahoy.web.app` y copia el **Measurement ID** (`G-XXXXXXXXXX`).
+4. **Configuración de la propiedad → Datos → Retención de datos → 2 meses**.
+5. Pega el ID en `src/app/core/analytics.config.ts`:
+   ```ts
+   export const GA4_MEASUREMENT_ID = 'G-XXXXXXXXXX';
+   ```
+6. Publica con `./deploy.sh` (recompila y despliega).
+7. Verifica en **GA4 → Informes → En tiempo real** abriendo
+   <https://mihojadevidahoy.web.app> y pulsando **Aceptar** en el banner.
+   En `localhost` la analítica nunca se activa.
+
+### Comportamiento y privacidad
+
+- **Opt-in**: hasta que el usuario acepta el banner no se carga `gtag.js`. La
+  decisión se guarda en `localStorage` (`cv-ats:v1:analytics-consent`).
+- Solo se envían eventos de uso; **nunca** el contenido del CV, nombres, correos,
+  nombres de archivo ni la descripción de la oferta (el tipo `AnalyticsEvent`
+  limita los parámetros a categorías y rangos).
+- Anuncios desactivados por consent mode (`ad_storage`, `ad_user_data` y
+  `ad_personalization` en `denied`).
+
+| Evento | Parámetros | Cuándo |
+| --- | --- | --- |
+| `page_view` | `page_path` | Cada navegación (landing, editor, guías) |
+| `cv_created` | `sample: boolean` | «Crear mi CV» o «Ver un CV de ejemplo» |
+| `ats_viewed` | `range: low \| mid \| good` | Abrir la pestaña «Análisis ATS» |
+| `ats_text_viewed` | — | Abrir la pestaña «Texto ATS» |
+| `job_compared` | `coverage_range: 0-25 \| 26-50 \| 51-75 \| 76-100` | Tras pegar una oferta (debounce 800 ms) |
+| `cv_downloaded` | `format: pdf \| docx \| txt \| html \| json` | Descarga efectiva de cada formato |
+| `analytics_consent` | `granted: boolean` | Decisión del banner |
+
 ## Archivos de infraestructura
 
 | Archivo | Descripción |
@@ -162,3 +207,4 @@ de Firebase Hosting.
 | `scripts/deploy-hosting.mjs` | Deploy por API REST (sin CLI de Firebase) |
 | `firebase.json` | Configuración de Hosting (sitio, public, rewrites, caché) |
 | `.firebaserc` | Proyecto GCP por defecto para la CLI de Firebase |
+| `src/app/core/analytics.config.ts` | Measurement ID de GA4 (vacío = analítica desactivada) |
